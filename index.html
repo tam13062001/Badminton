@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xếp sân vãng lai</title>
+<meta name="robots" content="noindex"><meta name="description" content="Xếp trận đôi cầu lông vãng lai theo trình độ">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1713);--ink:light-dark(#10211b,#eaf3ee);--dim:light-dark(#53655d,#a0b5ab);--line:light-dark(#d3ddd8,#2b3d35);--mat:light-dark(#0a6b4e,#0b5a43);--soft:light-dark(#eaf4ef,#14251e);--ac:#ffdf3f;--warn:light-dark(#fff3c4,#3b3209);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--mat);color:#fff}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+header .w{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;padding-block:18px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;font-weight:800;margin:0}
+h2{font-size:20px;line-height:1.25;margin:0}
+p{margin:0}
+#save{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--ac);border-color:var(--ac);color:#10211b;font-weight:800}
+header button{background:transparent;color:#fff;border-color:#ffffff80}
+input,select,textarea{min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px}
+:focus-visible{outline:3px solid #2f8fdd;outline-offset:2px}
+nav{display:none;position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;border-radius:0;border-bottom:4px solid transparent;background:none}
+nav button[aria-pressed=true]{border-color:var(--mat)}
+main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:40px;padding-block:24px 64px}
+section{display:grid;gap:16px;align-content:start}
+form.add{display:grid;grid-template-columns:minmax(0,1fr) 104px auto;gap:8px}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+label{font-size:14px;color:var(--dim);display:block}label input,label select{margin-top:4px;color:var(--ink);font-size:16px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+details>*+*{margin-bottom:8px}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px 82px;gap:6px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+#list .nm{border-color:transparent;padding-inline:6px;font-weight:600}
+#list .nm:hover{border-color:var(--line)}
+#list .ct{text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+#list .x{padding:4px;font-size:14px}
+#list .off .nm{text-decoration:line-through;opacity:.6}
+#list small{grid-column:1/-1;color:var(--bad);padding:0 6px 4px;font-size:14px}
+.msg{background:var(--warn);border-radius:8px;padding:12px 14px;display:grid;gap:8px;font-size:15px}
+.msg:empty{display:none}
+.err{color:var(--bad);font-size:15px}.err:empty{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar label{flex:1 1 180px}
+.rd{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.rd h2 span{font-weight:500;font-size:15px;color:var(--dim)}
+.now h2 span{background:var(--ac);color:#10211b;padding:2px 10px;border-radius:20px}
+.cts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.ct0{background:var(--mat);color:#fff;border-radius:8px;padding:8px}
+.ct0.done{opacity:.6}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 4px 8px;font-weight:600}
+.top button{background:none;color:#fff;border-color:#ffffff90;padding:4px 14px}
+.done .top button{background:#fff;color:#0a4d39}
+.court{display:grid;grid-template-columns:1fr 1fr;border:2px solid #fff;position:relative}
+.side{display:grid;grid-template-rows:1fr 1fr}
+.side:first-child{border-right:3px dashed #fff}
+.pl{padding:9px 10px;display:flex;flex-wrap:wrap;gap:0 8px;justify-content:space-between;align-items:baseline;min-height:46px}
+.pl+.pl{border-top:2px solid #ffffffb0}
+.pl b{font-weight:600;overflow-wrap:anywhere}.pl i{font-style:normal;font-size:14px;color:#d9f1e6}
+.pl.me{background:var(--ac);color:#10211b}.pl.me i{color:#10211b}
+.pl.gone b{text-decoration:line-through}
+.rest{font-size:14px;color:var(--dim)}
+.empty{background:var(--mat);color:#fff;border-radius:8px;padding:14px}
+.empty div{border:2px solid #fff;min-height:260px;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;background:linear-gradient(#fff,#fff) center/3px 100% no-repeat}
+.empty div>*{background:var(--mat);padding:6px 14px}.empty button{background:var(--ac);color:#10211b;border:0}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);max-width:420px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:5;min-height:52px}
+#toast button{background:none;border-color:currentColor}
+@media(max-width:899px){nav{display:flex}main{display:block;padding-top:16px}main[data-tab=p] #S,main[data-tab=s] #P{display:none}}
+.locked main,.locked nav,.locked header .bar,body:not(.locked) #login{display:none}
+#login{max-width:400px;margin:48px auto;padding:0 16px;display:grid;gap:14px}
+.view #P,.view nav,.view #new,.view #link,.view .top button{display:none}.view main{display:block!important}.view main #S{display:grid!important}
+.view .top{min-height:44px}
+#pwf{display:grid;gap:8px}#hl{display:grid}#hl a{padding:10px 0;color:inherit}
+</style></head><body>
+<header><div class="w"><h1>Xếp sân vãng lai</h1><div class="bar"><span id="save" role="status"></span><button id="new" type="button">Buổi mới</button></div></div></header>
+<form id="login"><h2>Đăng nhập host</h2><input id="user" autocomplete="username" value="host" hidden><label>Mật khẩu<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" id="lerr" role="alert"></p><button class="go">Đăng nhập</button><p>Bạn là người chơi? Xin host link xem lịch.</p></form>
+<nav aria-label="Chuyển màn hình"><button id="tp" type="button">Người chơi</button><button id="ts" type="button">Lịch đấu</button></nav>
+<main class="w" data-tab="p">
+<section id="P">
+ <h2 id="cnt">Người chơi</h2>
+ <form class="add" id="add"><input id="name" aria-label="Tên người chơi" placeholder="Tên người chơi" autocomplete="off" maxlength="40"><select id="lv" aria-label="Trình độ"></select><button>Thêm</button></form>
+ <p class="err" id="err" role="alert"></p>
+ <details id="bulkBox"><summary>Dán cả danh sách</summary><p>Mỗi dòng một người, trình độ để cuối dòng.</p><textarea id="bulk" rows="6" aria-label="Danh sách người chơi" placeholder="1. Nam TBY+&#10;2. Hà Y"></textarea><button id="bulkGo" type="button">Thêm danh sách</button></details>
+ <div class="set"><label>Số sân<input id="courts" type="number" inputmode="numeric" min="1" max="12"></label><label>Trận mỗi người<input id="per" type="number" inputmode="numeric" min="1" max="12"></label><label>Phút mỗi trận<input id="mins" type="number" inputmode="numeric" min="5" max="60"></label></div>
+ <button class="go" id="go" type="button">Xếp sân</button>
+ <ul id="list"></ul>
+ <details><summary>Sửa thang trình độ</summary><p>Xếp từ thấp đến cao, cách nhau bằng dấu phẩy. Hai trình đứng cạnh nhau được gặp nhau.</p><textarea id="scale" rows="3" aria-label="Thang trình độ"></textarea><button id="scaleGo" type="button">Lưu thang trình độ</button><p class="err" id="serr" role="alert"></p></details>
+<details id="hist"><summary>Các buổi trước</summary><div id="hl"></div></details>
+ <details><summary>Mật khẩu và đăng xuất</summary><form id="pwf"><label>Mật khẩu mới<input id="npw" type="password" autocomplete="new-password"></label><p class="err" id="perr" role="alert"></p><button>Đổi mật khẩu</button></form><button id="out" type="button">Đăng xuất máy này</button></details>
+</section>
+<section id="S">
+ <div class="msg" id="stale" hidden><p>Danh sách hoặc cài đặt đã đổi, lịch bên dưới chưa cập nhật.</p><button class="go" id="re" type="button">Xếp lại</button></div>
+ <div id="sum"></div><div class="msg" id="warn"></div>
+ <div class="bar" id="tools"><label>Xem lịch của<select id="who"></select></label><button id="copy" type="button">Chép lịch gửi nhóm</button><button id="link" type="button">Chép link cho người chơi</button></div>
+ <div id="rounds" style="display:grid;gap:20px"></div>
+</section>
+</main>
+<dialog id="dlg"><form method="dialog"><h2>Mở buổi mới?</h2><p>Buổi hiện tại được cất vào mục Các buổi trước.</p><button value="keep" class="go">Giữ danh sách người chơi</button><button value="all">Xoá cả người chơi</button><button value="">Huỷ</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script id="engine">
+/* Bộ xếp trận. need = số trận còn phải đánh của từng người.
+   1) DP theo bậc: chọn số trận và cơ cấu trình độ, luôn trong 2 bậc liền kề, không ai quá +1 trận.
+   2) Chia người vào trận. 3) Hoán đổi ngẫu nhiên để ít lặp cặp, cân đội, nghỉ đều. */
+function planMatches({players,levels,courts,partner={},opp={},iters=160000}){
+ const L=levels,N=players.length,lv=players.map(p=>p.lv),need=players.map(p=>p.need),by=Array.from({length:L},()=>[]);
+ players.forEach((p,i)=>{if(p.need>=0)by[p.lv].push(i)});
+ const n=by.map(a=>a.length),R=by.map(a=>a.reduce((s,i)=>s+need[i],0)),X=n;
+ let st=[new Map([[0,{c:0}]])];
+ for(let l=0;l<L;l++){const nx=new Map(),hi=l+1<L,n2=hi?n[l+1]:0,lim=hi?R[l+1]+X[l+1]:0,me=R[l]+X[l],big=n[l]>=4&&n2>=4?3:1e9;
+  for(const [u,s] of st[l]){
+   const M=a=>n[l]>=a&&n2>=4-a?Math.min(big,Math.floor((me-u)/a),Math.floor(lim/(4-a))):0;
+   for(let m1=M(1);m1>=0;m1--)for(let m2=M(2);m2>=0;m2--)for(let m3=M(3);m3>=0;m3--){
+    const v=u+m1+2*m2+3*m3,w=3*m1+2*m2+m3;if(v>me||w>lim)continue;
+    const rem=R[l]-v,ps=n[l]>=4&&rem>0?[Math.floor(rem/4),Math.ceil(rem/4)]:[0];
+    for(const p of ps){const T=v+4*p;if(T>me)continue;
+     const c=s.c+(T<R[l]?100*(R[l]-T):10*(T-R[l]))+.2*(m1+m3)+.1*m2,o=nx.get(w);
+     if(!o||c<o.c)nx.set(w,{c,u,m:[m1,m2,m3],p})}}}
+  st.push(nx)}
+ const comps=[];let u=0;
+ for(let l=L;l>0;l--){const s=st[l].get(u);s.m.forEach((k,a)=>{while(k--)comps.push([[l-1,a+1],[l,3-a]])});for(let k=s.p;k--;)comps.push([[l-1,4]]);u=s.u}
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+ const rem=need.slice(),P=[];
+ const pick=(pool,k)=>shuffle(pool.filter(i=>rem[i]>=0)).sort((a,b)=>rem[b]-rem[a]).slice(0,k);
+ for(const c of shuffle(comps)){const g=c.flatMap(([l,k])=>pick(by[l],k));if(g.length<4)continue;g.forEach(i=>rem[i]--);P.push(shuffle(g))}
+ // vá: người còn thiếu trận ghép với người cùng khung trình độ chưa quá +1
+ for(let ok=true;ok;){ok=false;for(const i of shuffle([...rem.keys()]).sort((a,b)=>rem[b]-rem[a])){if(rem[i]<=0)continue;
+   let best=null;for(const b of [lv[i]-1,lv[i]]){const pool=[...(by[b]||[]),...(by[b+1]||[])].filter(j=>j!==i),g=pick(pool,3);if(g.length===3){const s=g.reduce((t,j)=>t+rem[j],0);if(!best||s>best.s)best={g,s}}}
+   if(best){const g=[i,...best.g];g.forEach(j=>rem[j]--);P.push(shuffle(g));ok=true;break}}}
+ const M=P.length;if(!M)return{rounds:[],rem};
+ // cận dưới số lượt
+ const deg=Array(N).fill(0);P.forEach(g=>g.forEach(i=>deg[i]++));
+ const act=deg.filter(Boolean).length,C=Math.max(1,Math.min(courts,act>>2));
+ let NR=Math.max(Math.ceil(M/C),...deg);
+ for(let l=0;l<L;){if(!n[l]){l++;continue}let e=l,q=0;while(e<L&&n[e])q+=by[e++].filter(i=>deg[i]).length;const k=P.filter(g=>lv[g[0]]>=l&&lv[g[0]]<e).length;if(k)NR=Math.max(NR,Math.ceil(k/(q>>2)));l=e}
+ let rd=P.map((_,m)=>Math.floor(m/C));
+ // mọi người cùng ra sân mỗi lượt: khởi tạo bằng cách chia theo trình độ, khỏi thừa lượt
+ if(act===N&&N===4*C&&need.every(x=>x===need[0])){const cut=()=>{const o=shuffle([...need.keys()]).sort((a,b)=>lv[a]-lv[b]);return Array.from({length:C},(_,k)=>o.slice(4*k,4*k+4))};
+  if(cut().every(g=>lv[g[3]]-lv[g[0]]<=1)){P.length=0;rd=[];rem.fill(0);NR=need[0];for(let r=0;r<NR;r++)for(const g of cut()){P.push(shuffle(g));rd.push(r)}}}
+ const id=players.map(p=>p.id),key=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+ const A=new Float64Array(N*N),B=new Float64Array(N*N);
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(i!==j){A[i*N+j]=partner[key(id[i],id[j])]||0;B[i*N+j]=opp[key(id[i],id[j])]||0}
+ const bump=(T,w,a,b,s)=>{const o=T[a*N+b];T[a*N+b]=T[b*N+a]=o+s;return s>0?w*(2*o+1):-w*(2*o-1)};
+ const put=(g,s)=>bump(A,4,g[0],g[1],s)+bump(A,4,g[2],g[3],s)+bump(B,1.5,g[0],g[2],s)+bump(B,1.5,g[0],g[3],s)+bump(B,1.5,g[1],g[2],s)+bump(B,1.5,g[1],g[3],s)+s*4*Math.abs(lv[g[0]]+lv[g[1]]-lv[g[2]]-lv[g[3]]);
+ const okLv=g=>Math.max(lv[g[0]],lv[g[1]],lv[g[2]],lv[g[3]])-Math.min(lv[g[0]],lv[g[1]],lv[g[2]],lv[g[3]])<=1;
+ let O,cnt;
+ const setup=()=>{O=Array.from({length:N},()=>new Int8Array(NR));cnt=new Int16Array(NR);P.forEach((g,m)=>{cnt[rd[m]]++;g.forEach(i=>O[i][rd[m]]++)})};
+ const seat=i=>{let c=0,q=-1;const o=O[i];for(let r=0;r<NR;r++)if(o[r]){c+=60*(o[r]-1)+.3*(r-q)**2;q=r}return c+.3*(NR-q)**2};
+ const clash=()=>{let k=0;for(const o of O)for(const x of o)if(x>1)k+=x-1;return k};
+ const run=(it,t0)=>{for(let k=0;k<it;k++){const T=t0*Math.pow(.15/t0,k/it),a=Math.random()*M|0;let d=0,undo;
+   if(Math.random()<.25){// đổi lượt của trận
+    const r2=Math.random()*NR|0,r1=rd[a];if(r1===r2)continue;let b=-1;
+    if(cnt[r2]>=C||Math.random()<.5){const z=[];for(let m=0;m<M;m++)if(rd[m]===r2)z.push(m);if(z.length)b=z[Math.random()*z.length|0]}
+    const S=[...new Set(b<0?P[a]:[...P[a],...P[b]])],mv=(m,f,t)=>{rd[m]=t;cnt[f]--;cnt[t]++;for(const i of P[m]){O[i][f]--;O[i][t]++}};
+    for(const i of S)d-=seat(i);mv(a,r1,r2);if(b>=0)mv(b,r2,r1);for(const i of S)d+=seat(i);
+    undo=()=>{mv(a,r2,r1);if(b>=0)mv(b,r1,r2)};
+   }else{const b=Math.random()<.25?a:Math.random()*M|0,x=Math.random()*4|0,y=Math.random()*4|0,g=P[a],h=P[b],p=g[x],q=h[y];
+    if(p===q||(a!==b&&(g.includes(q)||h.includes(p))))continue;
+    const sw=(u,v)=>{g[x]=u;h[y]=v};
+    if(a===b){d+=put(g,-1);sw(q,p);d+=put(g,1);undo=()=>{put(g,-1);sw(p,q);put(g,1)}}
+    else{sw(q,p);const ok=okLv(g)&&okLv(h);sw(p,q);if(!ok)continue;
+     const ra=rd[a],rb=rd[b],mv=s=>{O[p][ra]-=s;O[p][rb]+=s;O[q][rb]-=s;O[q][ra]+=s};
+     d-=seat(p)+seat(q);d+=put(g,-1)+put(h,-1);sw(q,p);mv(1);d+=put(g,1)+put(h,1)+seat(p)+seat(q);
+     undo=()=>{put(g,-1);put(h,-1);sw(p,q);mv(-1);put(g,1);put(h,1)}}}
+   if(d>0&&Math.random()>=Math.exp(-d/T))undo()}};
+ P.forEach(g=>put(g,1));setup();run(iters,12);
+ const t0=Date.now();// thử kỹ trước khi thêm lượt, tối đa khoảng 2,5 giây
+ for(let k=0;k<8&&clash();k++){for(let j=0;j<4&&clash()&&Date.now()-t0<2500;j++)run(iters*2,40);if(clash()){NR++;setup();run(iters,20)}}
+ let out=Array.from({length:NR},()=>[]);
+ if(clash()){out=[];P.map((g,m)=>m).sort((a,b)=>rd[a]-rd[b]).forEach(m=>{let r=out.findIndex(x=>x.length<C&&!x.some(h=>h.some(i=>P[m].includes(i))));if(r<0)r=out.push([])-1;out[r].push(P[m])})}
+ else P.forEach((g,m)=>out[rd[m]].push(g));
+ return{rounds:out.filter(r=>r.length).map(r=>r.map(g=>({a:[id[g[0]],id[g[1]]],b:[id[g[2]],id[g[3]]],done:false}))),rem};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),KEY="xep-san-v1";
+const LV=["Y-","Y","Y+","TBY-","TBY","TBY+","TB-","TB","TB+","TBK","K"];
+const blank=()=>({t:0,levels:LV,players:[],courts:2,per:7,mins:12,rounds:[],sig:""});
+let S=blank(),undoS=null,tab="p",who="",busy=false,tm,lastLv="TBY";
+const ids=m=>[...m.a,...m.b],P=i=>S.players.find(p=>p.id===i)||{name:"?",lv:"",off:true};
+const active=()=>S.players.filter(p=>!p.off);
+const sig=()=>JSON.stringify([active().map(p=>[p.id,p.lv]).sort(),S.courts,S.per,S.levels]);
+const key=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+
+/* Lưu trữ: host dùng mật khẩu, người chơi mở link chỉ xem. Có bản nháp trên máy khi mất mạng. */
+const TK="xep-san-token",VIEW=(location.hash.match(/^#xem-([0-9a-f]+)$/)||[])[1];
+let token=null,row=null,dirty=false,wr=false,polling=false,vver=0;
+try{token=localStorage.getItem(TK)}catch{}
+const note=x=>$("save").textContent=x;
+const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;return[...b].map((x,i)=>([4,6,8,10].includes(i)?"-":"")+x.toString(16).padStart(2,"0")).join("")};
+async function rpc(fn,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:"POST",signal:c.signal,headers:{apikey:CFG.key,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  if(!r.ok)throw new Error(`${fn} ${r.status}`);const x=await r.text();return x?JSON.parse(x):null}finally{clearTimeout(t)}}
+const local=()=>{if(!VIEW)try{localStorage.setItem(KEY,JSON.stringify({S,row,dirty}))}catch{}};
+function setToken(t){token=t;try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK)}catch{}document.body.classList.toggle("locked",!t&&!VIEW)}
+function signedOut(){setToken(null);note("");$("lerr").textContent="Phiên đăng nhập đã hết. Nhập lại mật khẩu."}
+function adopt(r){row={id:r.id,code:r.code,ver:r.version};S=r.state;dirty=false;undoS=null;local();draw()}
+async function push(){if(VIEW||!token||wr||!dirty)return;wr=true;note("Đang lưu…");
+ try{while(dirty){const r=row,t=S.t,x=await rpc("host_save",{p_token:token,p_id:r.id,p_version:r.ver,p_state:S});
+   if(x.reason==="auth"){signedOut();break}
+   if(x.reason==="missing"){r.ver=0;continue}
+   if(x.ok||x.state.t===t){r.ver=x.version;r.code=x.code;if(S.t===t&&row===r)dirty=false;local();draw();continue}
+   if(row===r){adopt({id:r.id,...x});toast("Máy khác vừa sửa buổi này, đã tải bản mới nhất")}}
+  if(!dirty)note("Đã lưu")}
+ catch(e){console.error(e);note("Chưa lưu được, sẽ thử lại")}wr=false}
+function commit(){S.t=Math.max(Date.now(),S.t+1);if(!row)row={id:uuid(),ver:0};dirty=true;local();draw();push()}
+function change(f,msg){undoS=JSON.stringify([S,row]);f();commit();if(msg)toast(msg,true)}
+function toast(t,u){const e=$("toast");e.textContent=t;e.hidden=false;if(u){const b=document.createElement("button");b.textContent="Hoàn tác";b.onclick=()=>{e.hidden=true;if(!undoS)return;const [s,r]=JSON.parse(undoS),t0=S.t;S=s;S.t=t0;if(r&&r.id!==row.id)row=r;undoS=null;commit()};e.append(b)}clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,u?7000:3000)}
+async function sync(first){if(polling||(!first&&document.hidden))return;polling=true;
+ try{if(VIEW){const x=await rpc("view_session",{p_code:VIEW,p_known:vver});if(!x){note("");$("rounds").innerHTML='<p>Không tìm thấy buổi này. Xin host gửi lại link.</p>'}else{if(x.state){vver=x.version;S=x.state;draw()}note("Tự cập nhật")}}
+  else if(token){if(dirty&&!first)await push();else{const x=await rpc("host_open",{p_token:token});
+   if(x.reason==="auth")signedOut();
+   else if(!wr){const r=x.session;
+    if(dirty&&(!r||!row||!row.ver||r.id===row.id&&r.version===row.ver))await push();
+    else if(r&&(first||!dirty)&&(!row||r.id!==row.id||r.version!==row.ver)&&!$("list").contains(document.activeElement)){adopt(r);note("Đã lưu")}
+    else if(!dirty)note("Đã lưu")}}}}
+ catch(e){console.error(e);note("Mất kết nối, đang thử lại")}polling=false}
+async function boot(){
+ setToken(token);
+ if(VIEW)document.body.classList.add("view");
+ else try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.S?.levels&&o.row){S=o.S;row=o.row;dirty=o.dirty}}catch{}
+ draw();if(VIEW||token){note("Đang tải…");await sync(true)}
+ if(VIEW||S.rounds.length)tabTo("s");
+ setInterval(sync,10000);addEventListener("online",()=>sync());document.addEventListener("visibilitychange",()=>sync())}
+$("login").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;$("lerr").textContent="";
+ try{const x=await rpc("host_login",{p_password:$("pw").value});
+  if(x.ok){$("pw").value="";setToken(x.token);note("Đang tải…");await sync(true);if(S.rounds.length)tabTo("s")}
+  else $("lerr").textContent=x.reason==="locked"?"Nhập sai quá nhiều lần. Thử lại sau 15 phút.":"Sai mật khẩu."}
+ catch(e){$("lerr").textContent=/ 404$/.test(e.message)?"Database chưa được cài. Hãy chạy tệp cai-dat-supabase.sql trong SQL Editor của Supabase.":/ 40[13]$/.test(e.message)?"Supabase từ chối khoá của trang. Kiểm tra lại Publishable key.":"Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."}b.disabled=false};
+$("pwf").onsubmit=async e=>{e.preventDefault();const v=$("npw").value;if(v.length<8)return $("perr").textContent="Mật khẩu cần ít nhất 8 ký tự.";
+ try{const x=await rpc("host_password",{p_token:token,p_new:v});if(x.ok){setToken(x.token);$("npw").value="";$("perr").textContent="";toast("Đã đổi mật khẩu, các máy khác cần đăng nhập lại")}else if(x.reason==="auth")signedOut();else $("perr").textContent="Mật khẩu dài từ 8 ký tự, tối đa 72 byte."}
+ catch{$("perr").textContent="Chưa đổi được. Kiểm tra mạng rồi thử lại."}};
+$("out").onclick=async()=>{if(dirty)return toast("Còn thay đổi chưa lưu, chờ có mạng rồi đăng xuất");const t=token;try{await rpc("host_logout",{p_token:t})}catch{return toast("Chưa đăng xuất được, kiểm tra mạng")}
+ try{localStorage.removeItem(KEY)}catch{}S=blank();row=null;setToken(null);draw();note("")};
+$("hist").ontoggle=async()=>{if(!$("hist").open)return;const o=$("hl");o.textContent="Đang tải…";
+ try{const x=await rpc("host_history",{p_token:token});if(!x.ok)return signedOut();o.textContent=x.list.length?"":"Chưa có buổi nào đã xếp.";
+  for(const r of x.list){const a=document.createElement("a");a.href="#xem-"+r.code;a.target="_blank";a.textContent=`${new Date(r.created_at).toLocaleDateString("vi-VN",{weekday:"long",day:"numeric",month:"numeric",year:"numeric"})}: ${r.players} người, ${r.rounds} lượt`;o.append(a)}}
+ catch{o.textContent="Không tải được. Đóng rồi mở lại mục này."}};
+$("link").onclick=async()=>{if(!row?.code||dirty)return toast("Đợi lưu xong rồi chép link");
+ try{await navigator.clipboard.writeText(location.href.split("#")[0]+"#xem-"+row.code);toast("Đã chép link chỉ xem cho người chơi")}catch{toast("Trình duyệt không cho chép")}};
+addEventListener("hashchange",()=>location.reload());
+
+/* người chơi */
+const lvOf=t=>S.levels.find(l=>l.toLowerCase()===t.toLowerCase());
+const has=n=>S.players.some(p=>p.name.toLowerCase()===n.toLowerCase());
+const mk=(name,lv)=>({id:Math.random().toString(36).slice(2,9),name,lv});
+$("add").onsubmit=e=>{e.preventDefault();const n=$("name").value.trim(),l=$("lv").value;
+ if(!n)return $("err").textContent="Nhập tên người chơi trước đã.";
+ if(has(n))return $("err").textContent=`Đã có ${n} trong danh sách. Thêm chữ để phân biệt, ví dụ ${n} B.`;
+ $("err").textContent="";lastLv=l;$("name").value="";change(()=>S.players.push(mk(n,l)));$("name").focus()};
+$("bulkGo").onclick=()=>{const bad=[],ok=[],ls=[...S.levels].sort((a,b)=>b.length-a.length);
+ for(const raw of $("bulk").value.split("\n")){const s=raw.replace(/^\s*(\d+\s*[.):\-]|[-•*+])\s*/,"").trim().replace(/\s+([+\-])/g,"$1").replace(/\)$/,"");if(!s)continue;
+  const l=ls.find(l=>s.toLowerCase().endsWith(l.toLowerCase())&&/[\s,:;(\-–|]/.test(s[s.length-l.length-1]||"")),n=l&&s.slice(0,-l.length).replace(/[\s,:;(\-–|]+$/,"").slice(0,40);
+  if(!n||has(n)||ok.some(p=>p.name.toLowerCase()===n.toLowerCase()))bad.push(raw.trim());else ok.push(mk(n,l))}
+ if(ok.length)change(()=>S.players.push(...ok),`Đã thêm ${ok.length} người`);
+ $("bulk").value=bad.join("\n");$("err").textContent=bad.length?`${bad.length} dòng chưa thêm được vì thiếu trình độ hoặc trùng tên. Sửa trong ô rồi thêm lại.`:"";if(!bad.length&&ok.length)$("bulkBox").open=false};
+$("list").onchange=e=>{const id=e.target.closest("li")?.dataset.id,p=S.players.find(p=>p.id===id);if(!p)return;
+ if(e.target.matches("select"))change(()=>p.lv=e.target.value);
+ else{const n=e.target.value.trim();if(!n||(n.toLowerCase()!==p.name.toLowerCase()&&has(n))){e.target.value=p.name;toast(n?`Đã có ${n} trong danh sách`:"Tên không được để trống")}else change(()=>p.name=n)}};
+$("list").onclick=e=>{const b=e.target.closest(".x");if(!b)return;const p=P(b.closest("li").dataset.id),used=S.rounds.some(r=>r.some(m=>ids(m).includes(p.id)));
+ if(used)change(()=>p.off=!p.off,p.off?`${p.name} vào lại`:`${p.name} về sớm`);else change(()=>S.players=S.players.filter(q=>q!==p),`Đã xoá ${p.name}`)};
+for(const [i,lo,hi] of [["courts",1,12],["per",1,12],["mins",5,60]])$(i).onchange=e=>{const v=Math.round(+e.target.value);if(v>=lo&&v<=hi)change(()=>S[i]=v);else{e.target.value=S[i];toast(`Nhập số từ ${lo} đến ${hi}`)}};
+$("scaleGo").onclick=()=>{const a=[...new Set($("scale").value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean))],miss=[...new Set(S.players.map(p=>p.lv))].filter(l=>!a.includes(l));
+ if(a.length<2)return $("serr").textContent="Cần ít nhất 2 trình độ.";
+ if(miss.length)return $("serr").textContent=`Đang có người chơi trình ${miss.join(", ")}. Đổi trình cho họ trước khi bỏ.`;
+ $("serr").textContent="";change(()=>S.levels=a,"Đã lưu thang trình độ")};
+
+/* thiếu người cùng khung: cần ít nhất 4 người trong 2 bậc liền kề */
+function short(p){const i=S.levels.indexOf(p.lv),c=l=>active().filter(q=>q.lv===S.levels[l]).length;let best=null;
+ for(const b of [i-1,i]){if(b<0||b+1>=S.levels.length)continue;const k=c(b)+c(b+1);if(k>=4)return null;if(!best||k>best.k)best={k,t:S.levels[b]+" hoặc "+S.levels[b+1]}}
+ return best&&`Chưa ghép được: cần thêm ${4-best.k} người trình ${best.t}`}
+
+/* xếp */
+function schedule(){if(busy)return;const a=active();if(a.length<4||a.every(short)){$("err").textContent=a.length<4?"Cần ít nhất 4 người để xếp trận đôi.":"Chưa có nhóm 4 người nào trong 2 trình liền kề.";tabTo("p");return}
+ $("err").textContent="";busy=true;draw();
+ setTimeout(()=>{try{const kept=S.rounds.filter(r=>r.some(m=>m.done)).map(r=>r.filter(m=>m.done||ids(m).every(i=>!P(i).off))),pt={},op={},played={};
+  for(const m of kept.flat()){ids(m).forEach(i=>played[i]=(played[i]||0)+1);for(const [x,y] of [m.a,m.b])pt[key(x,y)]=(pt[key(x,y)]||0)+1;for(const x of m.a)for(const y of m.b)op[key(x,y)]=(op[key(x,y)]||0)+1}
+  const r=planMatches({players:a.map(p=>({id:p.id,lv:S.levels.indexOf(p.lv),need:S.per-(played[p.id]||0)})),levels:S.levels.length,courts:S.courts,partner:pt,opp:op});
+  busy=false;change(()=>{S.rounds=[...kept,...r.rounds];S.sig=sig()},"Đã xếp xong lịch");tabTo("s")}catch(e){busy=false;draw();$("err").textContent="Không xếp được lịch. Kiểm tra lại danh sách rồi thử lần nữa.";console.error(e)}},60)}
+$("go").onclick=$("re").onclick=schedule;
+$("rounds").onclick=e=>{const b=e.target.closest("[data-m]");if(b){const [r,m]=b.dataset.m.split("-");change(()=>{const x=S.rounds[r][m];x.done=!x.done});document.querySelector(`[data-m="${b.dataset.m}"]`)?.focus()}
+ else if(e.target.id==="demo")change(()=>S.players="Nam TBY+,Hà Y,Tuấn TBY,Linh Y+,Phúc TBY-,Trang Y+,Khoa TBY,Vy Y,Long TBY+,Mai TBY-,Đức TBY,Ngân Y+,Sơn TBY-,Hùng TBY,Thảo Y,Quân TBY+".split(",").map(s=>mk(...s.split(" "))),"Đã thêm 16 người mẫu")};
+$("who").onchange=e=>{who=e.target.value;draw()};
+$("new").onclick=()=>{if(dirty)return toast("Đợi lưu xong rồi mở buổi mới");$("dlg").returnValue="";$("dlg").showModal()};
+$("dlg").onclose=()=>{const v=$("dlg").returnValue;if(!v)return;who="";change(()=>{row={id:uuid(),ver:0};S.rounds=[];S.sig="";if(v==="all")S.players=[];else S.players=S.players.map(({off,...p})=>p)},"Đã mở buổi mới");tabTo("p")};
+$("copy").onclick=async()=>{const nm=i=>`${P(i).name} (${P(i).lv})`,t=S.rounds.map((r,i)=>`Lượt ${i+1}\n`+r.map((m,j)=>`Sân ${j+1}: ${m.a.map(nm).join(" + ")} gặp ${m.b.map(nm).join(" + ")}`).join("\n")).join("\n\n");
+ try{await navigator.clipboard.writeText(t);toast("Đã chép lịch, dán vào nhóm là được")}catch{toast("Trình duyệt không cho chép")}};
+function tabTo(t){tab=t;document.querySelector("main").dataset.tab=t;$("tp").setAttribute("aria-pressed",t==="p");$("ts").setAttribute("aria-pressed",t==="s")}
+$("tp").onclick=()=>tabTo("p");$("ts").onclick=()=>tabTo("s");
+
+function draw(){const act=active(),all=S.rounds.flat(),tot={},dn={};
+ for(const m of all)for(const i of ids(m)){tot[i]=(tot[i]||0)+1;if(m.done)dn[i]=(dn[i]||0)+1}
+ const stale=all.length&&S.sig!==sig(),any=all.some(m=>m.done);
+ $("cnt").textContent=`${act.length} người chơi`;$("tp").textContent=`Người chơi (${act.length})`;
+ const opt=(v)=>S.levels.map(l=>`<option${l===v?" selected":""}>${esc(l)}</option>`).join("");
+ const cur=$("lv").value||lastLv;$("lv").innerHTML=opt(S.levels.includes(cur)?cur:S.levels[0]);
+ for(const i of ["courts","per","mins"])$(i).value=S[i];
+ if(document.activeElement!==$("scale"))$("scale").value=S.levels.join(", ");
+ const g=busy?"Đang xếp…":!all.length?"Xếp sân":any?"Xếp lại phần chưa đánh":"Xếp lại";
+ for(const b of [$("go"),$("re")]){b.textContent=g;b.disabled=busy}
+ const ord=[...S.players].sort((a,b)=>!!a.off-!!b.off||S.levels.indexOf(a.lv)-S.levels.indexOf(b.lv));
+ $("list").innerHTML=ord.map(p=>{const w=!p.off&&short(p);return`<li data-id="${p.id}" class="${p.off?"off":""}"><input class="nm" aria-label="Tên" maxlength="40" value="${esc(p.name)}"><select aria-label="Trình độ của ${esc(p.name)}">${opt(p.lv)}</select><span class="ct" title="Đã đánh / tổng số trận">${all.length?`${dn[p.id]||0}/${tot[p.id]||0}`:""}</span><button type="button" class="x">${p.off?"Vào lại":tot[p.id]?"Về sớm":"Xoá"}</button>${w?`<small>${esc(w)}</small>`:""}</li>`}).join("");
+ $("stale").hidden=!stale||!!VIEW;$("tools").hidden=!all.length;
+ if(!all.some(m=>ids(m).includes(who)))who="";
+ $("who").innerHTML=`<option value="">Tất cả mọi người</option>`+S.players.filter(p=>tot[p.id]).map(p=>`<option value="${p.id}"${p.id===who?" selected":""}>${esc(p.name)} (${esc(p.lv)})</option>`).join("");
+ const now=S.rounds.findIndex(r=>r.some(m=>!m.done)),left=now<0?0:S.rounds.length-now,min=left*S.mins,hm=min>=60?`${Math.floor(min/60)} giờ${min%60?` ${min%60} phút`:""}`:`${min} phút`;
+ $("sum").innerHTML=all.length?`<h2>${all.length} trận trong ${S.rounds.length} lượt</h2><p>${now<0?"Đã đánh xong tất cả.":`Đã xong ${all.filter(m=>m.done).length} trận, còn khoảng ${hm}.`}</p>`:"";
+ const f=q=>act.filter(q).map(p=>`${esc(p.name)} (${tot[p.id]||0})`).join(", "),more=f(p=>(tot[p.id]||0)>S.per),less=f(p=>(tot[p.id]||0)<S.per);
+ $("warn").innerHTML=all.length&&!stale?(more?`<p><b>Đánh hơn ${S.per} trận:</b> ${more}. Mỗi trận cần đủ 4 người nên phải có người đánh thêm.</p>`:"")+(less?`<p><b>Chưa đủ ${S.per} trận:</b> ${less}. Không ghép thêm được nếu vẫn giữ luật lệch 1 trình và không ai đánh quá ${S.per+1} trận. Thêm người trình gần họ sẽ dễ xếp hơn.</p>`:""):"";
+ $("rounds").innerHTML=!all.length?`<div class="empty"><div><h2>${VIEW?"Host chưa xếp lịch":act.length?"Thêm đủ người rồi bấm Xếp sân":"Chưa có người chơi nào"}</h2>${act.length||VIEW?"":`<button type="button" id="demo">Thử với 16 người mẫu</button>`}</div></div>`:
+ S.rounds.map((r,i)=>{if(who&&!r.some(m=>ids(m).includes(who)))return"";const on=new Set(r.flatMap(ids)),rest=act.filter(p=>!on.has(p.id)&&tot[p.id]);
+  const pl=x=>{const p=P(x);return`<div class="pl${x===who?" me":""}${p.off?" gone":""}"><b>${esc(p.name)}</b><i>${esc(p.lv)}</i></div>`};
+  return`<div class="rd${i===now?" now":""}"><h2>Lượt ${i+1} ${i===now?"<span>Đang đánh</span>":r.every(m=>m.done)?"<span>Đã xong</span>":""}</h2><div class="cts">${r.map((m,j)=>who&&!ids(m).includes(who)?"":`<div class="ct0${m.done?" done":""}"><div class="top">Sân ${j+1}<button type="button" data-m="${i}-${j}" aria-pressed="${m.done}">${m.done?"Đã xong":"Đánh xong"}</button></div><div class="court"><div class="side">${m.a.map(pl).join("")}</div><div class="side">${m.b.map(pl).join("")}</div></div></div>`).join("")}</div>${!who&&rest.length?`<p class="rest">Nghỉ: ${rest.map(p=>esc(p.name)).join(", ")}</p>`:""}</div>`}).join("");
+}
+tabTo("p");boot();
+}
+</script></body></html>
