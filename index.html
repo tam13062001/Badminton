@@ -36,17 +36,19 @@ nav button{flex:1;border:0;border-radius:0;border-bottom:5px solid transparent;b
 nav button[aria-pressed=true]{border-color:var(--hot)}
 main{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:40px;padding-block:28px 40px}
 section{display:grid;gap:16px;align-content:start}
-form.add{display:grid;grid-template-columns:minmax(0,1fr) 104px auto;gap:8px}
+form.add{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}form.add #name{grid-column:1/-1}
+.chk{display:flex;gap:12px;align-items:center;color:var(--ink);font-size:15px;min-height:44px;cursor:pointer}.chk input{width:24px;min-height:24px;height:24px;margin:0;flex:none;accent-color:var(--mat)}
 .set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
 label{font-size:14px;color:var(--dim);display:block}label input,label select{margin-top:4px;color:var(--ink);font-size:16px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 details>*+*{margin-bottom:8px}
 ul{list-style:none;margin:0;padding:0}
-#list li{display:grid;grid-template-columns:minmax(0,1fr) 98px 46px 84px;gap:6px;align-items:center;border-top:2px solid var(--line);padding:6px 0}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) 54px 94px 80px;gap:6px;align-items:center;border-top:2px solid var(--line);padding:6px 0}
 #list .nm{border-color:transparent;padding-inline:6px;font-weight:600}
 #list .nm:hover{border-color:var(--line)}
 #list select{background:hsl(var(--h) 85% 82%);color:#0b1233;border-color:transparent;font-weight:700}
-#list .ct{text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+#list .ct{display:block;padding:0 6px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--dim)}#list .nm{min-height:36px;padding-block:3px}
+#list .g{padding:4px;font-size:14px}#list .g[data-g=f]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#list .g[data-g=""]{border-style:dashed;border-color:var(--hot)}
 #list .x{padding:4px;font-size:14px}
 #list .off .nm{text-decoration:line-through;opacity:.6}
 #list small{grid-column:1/-1;color:var(--bad);padding:0 6px 4px;font-size:14px}
@@ -89,6 +91,7 @@ ul{list-style:none;margin:0;padding:0}
 .pl+.pl{border-top:2px solid #ffffff80}.done .pl+.pl{border-color:var(--line)}
 .pl:not(:disabled):hover{background:#ffffff28}.pl:disabled{cursor:default}
 .pl:focus-visible{outline:3px solid var(--ac);outline-offset:-3px}
+.pl b small{font:600 13px/1 inherit;font-size:13px;border:1px solid currentColor;border-radius:5px;padding:0 4px;margin-left:5px;white-space:nowrap}
 .pl b{font-weight:600;overflow-wrap:anywhere;line-height:1.25}
 .lv{font:700 13px/1 "Be Vietnam Pro",sans-serif;background:hsl(var(--h) 85% 82%);color:#0b1233;border-radius:6px;padding:5px 6px;flex:none}
 .pl.me,.pl.sel{background:var(--ac)!important;color:#0b1233}
@@ -133,10 +136,12 @@ dialog::backdrop{background:#060a1ecc}dialog form{display:grid;gap:12px}
 <main class="w" data-tab="p">
 <section id="P">
  <h2 id="cnt">Người chơi</h2>
- <form class="add" id="add"><input id="name" aria-label="Tên người chơi" placeholder="Tên người chơi" autocomplete="off" maxlength="40"><select id="lv" aria-label="Trình độ"></select><button>Thêm</button></form>
+ <form class="add" id="add"><input id="name" aria-label="Tên người chơi" placeholder="Tên người chơi" autocomplete="off" maxlength="40"><select id="lv" aria-label="Trình độ"></select><select id="gd" aria-label="Giới tính"><option value="m">Nam</option><option value="f">Nữ</option></select><button>Thêm</button></form>
  <p class="err" id="err" role="alert"></p>
- <details id="bulkBox"><summary>Dán cả danh sách</summary><p>Mỗi dòng một người, trình độ để cuối dòng.</p><textarea id="bulk" rows="6" aria-label="Danh sách người chơi" placeholder="1. Nam TBY+&#10;2. Hà Y"></textarea><button id="bulkGo" type="button">Thêm danh sách</button></details>
+ <details id="bulkBox"><summary>Dán cả danh sách</summary><p>Mỗi dòng một người: tên, trình độ, rồi thêm chữ "nữ" nếu là nữ.</p><textarea id="bulk" rows="6" aria-label="Danh sách người chơi" placeholder="1. Nam TBY+&#10;2. Hà Y nữ"></textarea><button id="bulkGo" type="button">Thêm danh sách</button></details>
  <div class="set"><label>Số sân<input id="courts" type="number" inputmode="numeric" min="1" max="12"></label><label>Trận mỗi người<input id="per" type="number" inputmode="numeric" min="1" max="12"></label><label>Phút mỗi trận<input id="mins" type="number" inputmode="numeric" min="5" max="60"></label></div>
+ <label class="chk"><input type="checkbox" id="mixed">Cho phép nam nữ gặp nam nam khi thiếu nữ</label>
+ <div class="msg" id="nog" hidden><p></p><button type="button" id="allm">Những người còn lại là nam</button></div>
  <button class="go" id="go" type="button">Xếp sân</button>
  <div class="wish"><h2>Ghép theo ý muốn</h2>
  <form id="pf"><label>Người thứ nhất<select id="pa"></select></label><label>Người thứ hai<select id="pb"></select></label><label class="full">Kiểu ghép<select id="pk"><option value="duo">Đi chung: trận nào cũng cùng đội</option><option value="mate">Muốn đánh cặp: ít nhất 1 trận</option><option value="foe">Muốn đối đầu: ít nhất 1 trận</option></select></label><button class="full">Thêm yêu cầu</button></form>
@@ -165,7 +170,9 @@ dialog::backdrop{background:#060a1ecc}dialog form{display:grid;gap:12px}
 /* Bộ xếp trận. need = số trận còn phải đánh của từng người.
    1) DP theo bậc: chọn số trận và cơ cấu trình độ, luôn trong 2 bậc liền kề, không ai quá +1 trận.
    2) Chia người vào trận. 3) Hoán đổi ngẫu nhiên để ít lặp cặp, cân đội, nghỉ đều. */
-function planMatches({players,levels,courts,partner={},opp={},fixed=[],duos=[],mates=[],foes=[],iters=160000}){
+function planMatches({players,levels,courts,partner={},opp={},fixed=[],duos=[],mates=[],foes=[],mixed=false,iters=160000}){
+ // Giới tính: hai đội phải có số nữ bằng nhau (nam nam, nam nữ, nữ nữ). mixed=true cho thêm nam nữ gặp nam nam, dùng ít nhất có thể.
+ const fe=players.map(p=>p.f?1:0),women=fe.some(Boolean),odd=g=>fe[g[0]]+fe[g[1]]!==fe[g[2]]+fe[g[3]],okG=g=>!odd(g)||mixed&&fe[g[0]]+fe[g[1]]+fe[g[2]]+fe[g[3]]===1;
  // fixed: trận ghim, giữ 4 người, chỉ đổi lượt. duos: luôn cùng đội. mates/foes: ít nhất một trận cùng đội / đối đầu.
  const L=levels,N=players.length,lv=players.map(p=>p.lv),need=players.map(p=>p.need),by=Array.from({length:L},()=>[]);
  players.forEach((p,i)=>{if(p.need>=0)by[p.lv].push(i)});
@@ -187,22 +194,24 @@ function planMatches({players,levels,courts,partner={},opp={},fixed=[],duos=[],m
  const at=new Map(players.map((p,i)=>[p.id,i])),duo=Array(N).fill(-1);for(const [a,b] of duos)if(at.has(a)&&at.has(b)&&Math.abs(lv[at.get(a)]-lv[at.get(b)])<=1){duo[at.get(a)]=at.get(b);duo[at.get(b)]=at.get(a)}
  const P=fixed.map(m=>[...m.a,...m.b].map(i=>at.get(i))),F=P.length,rem=need.slice();
  const pick=(pool,k)=>shuffle(pool.filter(i=>rem[i]>=0)).sort((a,b)=>rem[b]-rem[a]||(duo[a]>=0)-(duo[b]>=0)).slice(0,k);
- const U=[];players.forEach((p,i)=>{if(duo[i]<0)U.push([i]);else if(i<duo[i])U.push([i,duo[i]])});const hasDuo=U.some(u=>u.length>1);
+ const U=[];players.forEach((p,i)=>{if(duo[i]<0)U.push([i]);else if(i<duo[i])U.push([i,duo[i]])});const hasDuo=U.some(u=>u.length>1),byUnit=hasDuo||women,UF=U.map(u=>u.reduce((t,i)=>t+fe[i],0));
+ const types=women?(mixed?[0,2,4,1]:[0,2,4]):[0],fits=(k,t)=>U[k].length<2||(t===0?UF[k]===0:t===4?UF[k]===2:t===2?UF[k]===1:UF[k]<2);
+ const seatUp=g=>{const two=g.filter(k=>U[k].length>1),one=shuffle(g.filter(k=>U[k].length<2)).map(k=>U[k][0]);if(!two.length&&one.filter(i=>fe[i]).length===2){const w=one.filter(i=>fe[i]),m=one.filter(i=>!fe[i]);return[w[0],m[0],w[1],m[1]]}return[...two.flatMap(k=>U[k]),...one]};
  // Có người đi chung: ghép theo đơn vị (một người hoặc một cặp), phá bớt rồi ghép lại nhiều lần để tìm cách đủ trận nhất.
  const build=(nd,ms,ext)=>{const lo=U.map(u=>Math.min(...u.map(i=>lv[i]))),hi=U.map(u=>Math.max(...u.map(i=>lv[i]))),q=U.map(u=>Math.max(...u.map(i=>nd[i])));let R=[];
-  const score=()=>q.reduce((s,x,k)=>s+U[k].length*(x>0?100*x:0),0)+q.reduce((s,x,k)=>s+U[k].reduce((t,i)=>t+Math.max(0,Math.max(...U[k].map(j=>nd[j]))-x-nd[i]),0)*10,0);
+  const score=()=>q.reduce((s,x,k)=>s+U[k].length*(x>0?100*x:0),0)+q.reduce((s,x,k)=>s+U[k].reduce((t,i)=>t+Math.max(0,Math.max(...U[k].map(j=>nd[j]))-x-nd[i]),0)*10,0)+(mixed?R.filter(g=>g.reduce((t,k)=>t+UF[k],0)===1).length*12:0);
   const fill=()=>{const dead=new Set();for(;;){let u=-1,bu=-1e9;for(let k=0;k<U.length;k++)if(q[k]>0&&!dead.has(k)){const v=q[k]+Math.random()*3+(U[k].length>1?1.5:0);if(v>bu){bu=v;u=k}}if(u<0)return;
     let best=null;for(const b of [hi[u]-1,hi[u]]){if(lo[u]<b||hi[u]>b+1)continue;const c=[];for(let k=0;k<U.length;k++)if(k!==u&&lo[k]>=b&&hi[k]<=b+1&&(q[k]>0||ext&&q[k]===0))c.push([k,(q[k]>0?20:0)+q[k]+Math.random()*3]);c.sort((x,y)=>y[1]-x[1]);
-     const g=[u];let n=U[u].length,v=0;for(const [k,w] of c){if(n+U[k].length>4)continue;g.push(k);n+=U[k].length;v+=w*U[k].length;if(n===4)break}if(n===4&&(!best||v>best.v))best={g,v}}
+     for(const t of types){if(!fits(u,t))continue;let f=t-UF[u],m=4-t-U[u].length+UF[u];if(f<0||m<0)continue;const g=[u];let v=t===1?-25:0;for(const [k,w] of c){const kf=UF[k],km=U[k].length-kf;if(kf>f||km>m||!fits(k,t))continue;g.push(k);f-=kf;m-=km;v+=w*U[k].length;if(!f&&!m)break}if(!f&&!m&&(!best||v>best.v))best={g,v}}}
     if(!best){dead.add(u);continue}for(const k of best.g)q[k]--;R.push(best.g)}};
-  fill();let sc=score();const t=Date.now(),low=ext?10*((4-U.reduce((s,u,k)=>s+u.reduce((x,i)=>x+Math.max(0,nd[i]),0),0)%4)%4):0;
+  fill();let sc=score();const t=Date.now(),sum=w=>players.reduce((x,_,i)=>x+(fe[i]===w?Math.max(0,nd[i]):0),0),sF=sum(1),sM=sum(0),e4=(4-(sF+sM)%4)%4,low=!ext?0:10*(women&&!mixed&&!(sF%2)&&!(sM%2)?e4:women&&!mixed&&e4<(sF%2)+(sM%2)?e4+4:e4);
   while(sc>low&&Date.now()-t<ms){const R0=R.slice(),q0=q.slice(),k=1+Math.random()*Math.min(8,R.length)|0;for(let j=0;j<k&&R.length;j++)for(const x of R.splice(Math.random()*R.length|0,1)[0])q[x]++;
    fill();const n=score();if(n<=sc)sc=n;else{R=R0;q.splice(0,q.length,...q0)}}
-  return{sc,g:R.map(g=>{const two=g.filter(k=>U[k].length>1),one=shuffle(g.filter(k=>U[k].length<2));return[...two,...one].flatMap(k=>U[k])})}};
- if(hasDuo){for(const g of build(need,700,true).g){g.forEach(i=>rem[i]--);P.push(g)}}
+  return{sc,g:R.map(seatUp)}};
+ if(byUnit){for(const g of build(need,700,true).g){g.forEach(i=>rem[i]--);P.push(g)}}
  else for(const c of shuffle(comps)){const g=c.flatMap(([l,k])=>pick(by[l],k));if(g.length<4)continue;g.forEach(i=>rem[i]--);P.push(shuffle(g))}
  // vá: người còn thiếu trận ghép với người cùng khung trình độ chưa quá +1
- for(let ok=!hasDuo;ok;){ok=false;for(const i of shuffle([...rem.keys()]).sort((a,b)=>rem[b]-rem[a])){if(rem[i]<=0)continue;
+ for(let ok=!byUnit;ok;){ok=false;for(const i of shuffle([...rem.keys()]).sort((a,b)=>rem[b]-rem[a])){if(rem[i]<=0)continue;
    let best=null;for(const b of [lv[i]-1,lv[i]]){const pool=[...(by[b]||[]),...(by[b+1]||[])].filter(j=>j!==i),g=pick(pool,3);if(g.length===3){const s=g.reduce((t,j)=>t+rem[j],0);if(!best||s>best.s)best={g,s}}}
    if(best){const g=[i,...best.g];g.forEach(j=>rem[j]--);P.push(shuffle(g));ok=true;break}}}
  const M=P.length;if(!M)return{rounds:[],rem};
@@ -213,9 +222,9 @@ function planMatches({players,levels,courts,partner={},opp={},fixed=[],duos=[],m
  for(let l=0;l<L;){if(!n[l]){l++;continue}let e=l,q=0;while(e<L&&n[e])q+=by[e++].filter(i=>deg[i]).length;const k=P.slice(F).filter(g=>lv[g[0]]>=l&&lv[g[0]]<e).length;if(k)NR=Math.max(NR,Math.ceil(k/(q>>2)));l=e}
  let rd=P.map((_,m)=>Math.floor(m/C));
  // mọi người cùng ra sân mỗi lượt: khởi tạo bằng cách chia theo trình độ, khỏi thừa lượt
- if(hasDuo&&!F&&act===N&&N===4*C&&need.every(x=>x===need[0])){const rs=[];for(let k=0;k<need[0];k++){const x=build(need.map(()=>1),60,false);if(x.sc)break;rs.push(x.g)}
+ if(byUnit&&!F&&act===N&&N===4*C&&need.every(x=>x===need[0])){const rs=[];for(let k=0;k<need[0];k++){const x=build(need.map(()=>1),60,false);if(x.sc)break;rs.push(x.g)}
   if(rs.length===need[0]){P.length=0;rd=[];rem.fill(0);NR=need[0];rs.forEach((g,k)=>g.forEach(x=>{P.push(x);rd.push(k)}))}}
- else if(!hasDuo&&!F&&act===N&&N===4*C&&need.every(x=>x===need[0])){const cut=()=>{const o=shuffle([...need.keys()]).sort((a,b)=>lv[a]-lv[b]);return Array.from({length:C},(_,k)=>o.slice(4*k,4*k+4))};
+ else if(!byUnit&&!F&&act===N&&N===4*C&&need.every(x=>x===need[0])){const cut=()=>{const o=shuffle([...need.keys()]).sort((a,b)=>lv[a]-lv[b]);return Array.from({length:C},(_,k)=>o.slice(4*k,4*k+4))};
   if(cut().every(g=>lv[g[3]]-lv[g[0]]<=1)){P.length=0;rd=[];rem.fill(0);NR=need[0];for(let r=0;r<NR;r++)for(const g of cut()){P.push(shuffle(g));rd.push(r)}}}
  const id=players.map(p=>p.id),key=(a,b)=>a<b?a+"|"+b:b+"|"+a;
  const A=new Float64Array(N*N),B=new Float64Array(N*N);
@@ -223,8 +232,8 @@ function planMatches({players,levels,courts,partner={},opp={},fixed=[],duos=[],m
  const WA=new Float64Array(N*N),WB=new Float64Array(N*N),wish=(W,l)=>{for(const [a,b] of l)if(at.has(a)&&at.has(b)){const x=at.get(a),y=at.get(b);W[x*N+y]=W[y*N+x]=30}};wish(WA,mates);wish(WB,foes);
  const bump=(T,W,w,a,b,s)=>{const k=a*N+b,o=T[k];T[k]=T[b*N+a]=o+s;if(duo[a]===b&&T===A)return 0;return(s>0?w*(2*o+1):-w*(2*o-1))+(W[k]&&(s>0?!o:o===1)?-s*W[k]:0)};
  const split=g=>{let c=0;for(let k=0;k<4;k++)if(duo[g[k]]>=0&&g[k^1]!==duo[g[k]])c++;return c};
- const put=(g,s)=>bump(A,WA,4,g[0],g[1],s)+bump(A,WA,4,g[2],g[3],s)+bump(B,WB,1.5,g[0],g[2],s)+bump(B,WB,1.5,g[0],g[3],s)+bump(B,WB,1.5,g[1],g[2],s)+bump(B,WB,1.5,g[1],g[3],s)+s*30*split(g)+s*4*Math.abs(lv[g[0]]+lv[g[1]]-lv[g[2]]-lv[g[3]]);
- const okLv=g=>Math.max(lv[g[0]],lv[g[1]],lv[g[2]],lv[g[3]])-Math.min(lv[g[0]],lv[g[1]],lv[g[2]],lv[g[3]])<=1;
+ const put=(g,s)=>bump(A,WA,4,g[0],g[1],s)+bump(A,WA,4,g[2],g[3],s)+bump(B,WB,1.5,g[0],g[2],s)+bump(B,WB,1.5,g[0],g[3],s)+bump(B,WB,1.5,g[1],g[2],s)+bump(B,WB,1.5,g[1],g[3],s)+s*30*split(g)+(women&&odd(g)?s*40:0)+s*4*Math.abs(lv[g[0]]+lv[g[1]]-lv[g[2]]-lv[g[3]]);
+ const okLv=g=>okG(g)&&Math.max(lv[g[0]],lv[g[1]],lv[g[2]],lv[g[3]])-Math.min(lv[g[0]],lv[g[1]],lv[g[2]],lv[g[3]])<=1;
  let O,cnt;
  const setup=()=>{O=Array.from({length:N},()=>new Int8Array(NR));cnt=new Int16Array(NR);P.forEach((g,m)=>{cnt[rd[m]]++;g.forEach(i=>O[i][rd[m]]++)})};
  const seat=i=>{let c=0,q=-1;const o=O[i];for(let r=0;r<NR;r++)if(o[r]){c+=60*(o[r]-1)+.3*(r-q)**2;q=r}return c+.3*(NR-q)**2};
@@ -237,7 +246,7 @@ function planMatches({players,levels,courts,partner={},opp={},fixed=[],duos=[],m
     for(const i of S)d-=seat(i);mv(a,r1,r2);if(b>=0)mv(b,r2,r1);for(const i of S)d+=seat(i);
     undo=()=>{mv(a,r2,r1);if(b>=0)mv(b,r1,r2)};
    }else if(a<F)continue;
-   else if(hasDuo&&Math.random()<.4){// đổi nguyên một đội
+   else if(byUnit&&Math.random()<.4){// đổi nguyên một đội
     const b=F+Math.random()*(M-F)|0,x=Math.random()<.5?0:2,y=Math.random()<.5?0:2,g=P[a],h=P[b],ps=[g[x],g[x+1]],qs=[h[y],h[y+1]];
     if(a===b||qs.some(q=>g.includes(q))||ps.some(p=>h.includes(p)))continue;
     const sw=(u,v)=>{g[x]=u[0];g[x+1]=u[1];h[y]=v[0];h[y+1]=v[1]};
@@ -247,7 +256,7 @@ function planMatches({players,levels,courts,partner={},opp={},fixed=[],duos=[],m
     undo=()=>{put(g,-1);put(h,-1);sw(ps,qs);mv(-1);put(g,1);put(h,1)};
    }else{const b=Math.random()<.25?a:F+Math.random()*(M-F)|0,x=Math.random()*4|0,y=Math.random()*4|0,g=P[a],h=P[b],p=g[x],q=h[y];
     if(p===q||(a!==b&&(g.includes(q)||h.includes(p))))continue;
-    const sw=(u,v)=>{g[x]=u;h[y]=v};if(hasDuo){const c=split(g)+(a===b?0:split(h));sw(q,p);const w=split(g)+(a===b?0:split(h));sw(p,q);if(w>c)continue}
+    const sw=(u,v)=>{g[x]=u;h[y]=v};if(hasDuo){const c=split(g)+(a===b?0:split(h));sw(q,p);const w=split(g)+(a===b?0:split(h));sw(p,q);if(w>c)continue}if(women&&a===b){sw(q,p);const y=okG(g);sw(p,q);if(!y)continue}
     if(a===b){d+=put(g,-1);sw(q,p);d+=put(g,1);undo=()=>{put(g,-1);sw(p,q);put(g,1)}}
     else{sw(q,p);const ok=okLv(g)&&okLv(h);sw(p,q);if(!ok)continue;
      const ra=rd[a],rb=rd[b],mv=s=>{O[p][ra]-=s;O[p][rb]+=s;O[q][rb]-=s;O[q][ra]+=s};
@@ -267,12 +276,12 @@ function planMatches({players,levels,courts,partner={},opp={},fixed=[],duos=[],m
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),KEY="xep-san-v1";
 const LV=["Y-","Y","Y+","TBY-","TBY","TBY+","TB-","TB","TB+","TBK","K"];
-const blank=()=>({t:0,levels:LV,players:[],courts:2,per:7,mins:12,rounds:[],sig:"",pairs:[]});
+const blank=()=>({t:0,levels:LV,players:[],courts:2,per:7,mins:12,rounds:[],sig:"",pairs:[],mixed:false});
 let S=blank(),undoS=null,tab="p",who="",busy=false,tm,lastLv="TBY";
 const ids=m=>[...m.a,...m.b],P=i=>S.players.find(p=>p.id===i)||{name:"?",lv:"",off:true};
 const active=()=>S.players.filter(p=>!p.off);
-const sig=()=>JSON.stringify([active().map(p=>[p.id,p.lv]).sort(),S.courts,S.per,S.levels,S.pairs.map(p=>[p.a,p.b,p.k])]);
-const fix=x=>{x.pairs||=[];return x};
+const sig=()=>JSON.stringify([active().map(p=>p.g==="f"?[p.id,p.lv,"f"]:[p.id,p.lv]).sort(),S.courts,S.per,S.levels,S.pairs.map(p=>[p.a,p.b,p.k]),...(S.mixed?[1]:[])]);
+const fix=x=>{x.pairs||=[];x.mixed||=false;return x};
 let sel=null,deal=false,hits=[],pop="",fresh=new Set();
 const key=(a,b)=>a<b?a+"|"+b:b+"|"+a;
 
@@ -337,45 +346,49 @@ addEventListener("hashchange",()=>location.reload());
 /* người chơi */
 const lvOf=t=>S.levels.find(l=>l.toLowerCase()===t.toLowerCase());
 const has=n=>S.players.some(p=>p.name.toLowerCase()===n.toLowerCase());
-const mk=(name,lv)=>({id:Math.random().toString(36).slice(2,9),name,lv});
+const mk=(name,lv,g)=>({id:Math.random().toString(36).slice(2,9),name,lv,...(g?{g}:{})});
 $("add").onsubmit=e=>{e.preventDefault();const n=$("name").value.trim(),l=$("lv").value;
  if(!n)return $("err").textContent="Nhập tên người chơi trước đã.";
  if(has(n))return $("err").textContent=`Đã có ${n} trong danh sách. Thêm chữ để phân biệt, ví dụ ${n} B.`;
- $("err").textContent="";lastLv=l;$("name").value="";const np=mk(n,l);fresh.add(np.id);change(()=>S.players.push(np));$("name").focus()};
-$("bulkGo").onclick=()=>{const bad=[],ok=[],ls=[...S.levels].sort((a,b)=>b.length-a.length);
- for(const raw of $("bulk").value.split("\n")){const s=raw.replace(/^\s*(\d+\s*[.):\-]|[-•*+])\s*/,"").trim().replace(/\s+([+\-])/g,"$1").replace(/\)$/,"");if(!s)continue;
-  const l=ls.find(l=>s.toLowerCase().endsWith(l.toLowerCase())&&/[\s,:;(\-–|]/.test(s[s.length-l.length-1]||"")),n=l&&s.slice(0,-l.length).replace(/[\s,:;(\-–|]+$/,"").slice(0,40);
-  if(!n||has(n)||ok.some(p=>p.name.toLowerCase()===n.toLowerCase()))bad.push(raw.trim());else ok.push(mk(n,l))}
+ $("err").textContent="";lastLv=l;$("name").value="";const np=mk(n,l,$("gd").value);fresh.add(np.id);change(()=>S.players.push(np));$("name").focus()};
+$("bulkGo").onclick=()=>{const bad=[],ok=[],ls=[...S.levels].sort((a,b)=>b.length-a.length),txt=$("bulk").value,marked=/(^|[\s,(\-])nữ(?=$|[\s,)\-])/im.test(txt);
+ for(const raw of txt.split("\n")){let s=raw.normalize("NFC").replace(/^\s*(\d+\s*[.):\-]|[-•*+])\s*/,"").trim().replace(/\s+([+\-])(?=\s|$|\))/g,"$1"),g;if(!s)continue;
+  s=s.replace(/[\s,(\-]+(nữ|nam)\)?$/i,(x,w)=>{g=w.toLowerCase()==="nữ"?"f":"m";return""}).replace(/\)$/,"");
+  const l=ls.find(l=>s.toLowerCase().endsWith(l.toLowerCase())&&/[\s,:;(\-–|]/.test(s[s.length-l.length-1]||""));let n=l&&s.slice(0,-l.length).replace(/[\s,:;(\-–|]+$/,"");
+  if(n&&!g)n=n.replace(/[\s,(\-]+nữ\)?$/i,()=>{g="f";return""});n=n&&n.trim().slice(0,40);
+  if(!n||has(n)||ok.some(p=>p.name.toLowerCase()===n.toLowerCase()))bad.push(raw.trim());else ok.push(mk(n,l,g||(marked?"m":"")))}
  ok.forEach(p=>fresh.add(p.id));if(ok.length)change(()=>S.players.push(...ok),`Đã thêm ${ok.length} người`);
  $("bulk").value=bad.join("\n");$("err").textContent=bad.length?`${bad.length} dòng chưa thêm được vì thiếu trình độ hoặc trùng tên. Sửa trong ô rồi thêm lại.`:"";if(!bad.length&&ok.length)$("bulkBox").open=false};
 $("list").onchange=e=>{const id=e.target.closest("li")?.dataset.id,p=S.players.find(p=>p.id===id);if(!p)return;
  if(e.target.matches("select"))relevel(p,e.target.value);
  else{const n=e.target.value.trim();if(!n||(n.toLowerCase()!==p.name.toLowerCase()&&has(n))){e.target.value=p.name;toast(n?`Đã có ${n} trong danh sách`:"Tên không được để trống")}else change(()=>p.name=n)}};
-$("list").onclick=e=>{const b=e.target.closest(".x");if(!b)return;const p=P(b.closest("li").dataset.id),used=S.rounds.some(r=>r.some(m=>ids(m).includes(p.id)));
+$("list").onclick=e=>{const gb=e.target.closest(".g");if(gb){const i=gb.closest("li").dataset.id,q=P(i);change(()=>q.g=q.g==="f"?"m":"f",`${q.name}: ${q.g==="f"?"nam":"nữ"}`);document.querySelector(`#list li[data-id="${i}"] .g`)?.focus({preventScroll:true});return}const b=e.target.closest(".x");if(!b)return;const p=P(b.closest("li").dataset.id),used=S.rounds.some(r=>r.some(m=>ids(m).includes(p.id)));
  if(used)change(()=>p.off=!p.off,p.off?`${p.name} vào lại`:`${p.name} về sớm`);else change(()=>{S.players=S.players.filter(q=>q!==p);S.pairs=S.pairs.filter(q=>q.a!==p.id&&q.b!==p.id)},`Đã xoá ${p.name}`)};
 for(const [i,lo,hi] of [["courts",1,12],["per",1,12],["mins",5,60]])$(i).onchange=e=>{const v=Math.round(+e.target.value);if(v>=lo&&v<=hi)change(()=>S[i]=v);else{e.target.value=S[i];toast(`Nhập số từ ${lo} đến ${hi}`)}};
+$("mixed").onchange=e=>change(()=>S.mixed=e.target.checked);
+$("allm").onclick=()=>change(()=>S.players.forEach(p=>p.g||="m"),"Đã đánh dấu là nam");
 $("scaleGo").onclick=()=>{const a=[...new Set($("scale").value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean))],miss=[...new Set(S.players.map(p=>p.lv))].filter(l=>!a.includes(l));
  if(a.length<2)return $("serr").textContent="Cần ít nhất 2 trình độ.";
  if(miss.length)return $("serr").textContent=`Đang có người chơi trình ${miss.join(", ")}. Đổi trình cho họ trước khi bỏ.`;
  $("serr").textContent="";change(()=>S.levels=a,"Đã lưu thang trình độ")};
 
-/* thiếu người cùng khung: cần ít nhất 4 người trong 2 bậc liền kề */
-function short(p){const i=S.levels.indexOf(p.lv),c=l=>active().filter(q=>q.lv===S.levels[l]).length;let best=null;
- for(const b of [i-1,i]){if(b<0||b+1>=S.levels.length)continue;const k=c(b)+c(b+1);if(k>=4)return null;if(!best||k>best.k)best={k,t:S.levels[b]+" hoặc "+S.levels[b+1]}}
- return best&&`Chưa ghép được: cần thêm ${4-best.k} người trình ${best.t}`}
+/* thiếu người cùng khung: cần đủ người cho một kiểu trận hợp lệ trong 2 bậc liền kề */
+function short(p){const i=S.levels.indexOf(p.lv),fm=p.g==="f",ty=(fm?[[0,4],[2,2]]:[[4,0],[2,2]]).concat(S.mixed?[[3,1]]:[]),c=(l,f)=>active().filter(q=>q.lv===S.levels[l]&&(q.g==="f")===f).length;let best=null;
+ for(const b of [i-1,i]){if(b<0||b+1>=S.levels.length)continue;const m=c(b,false)+c(b+1,false),f=c(b,true)+c(b+1,true);for(const [tm,tf] of ty){const dm=Math.max(0,tm-m),df=Math.max(0,tf-f);if(!dm&&!df)return null;if(!best||dm+df<best.k)best={k:dm+df,dm,df,t:S.levels[b]+" hoặc "+S.levels[b+1]}}}
+ return best&&`Chưa ghép được: cần thêm ${[best.df?best.df+" nữ":"",best.dm?best.dm+" nam":""].filter(Boolean).join(" và ")} trình ${best.t}`}
 
 /* xếp */
 const idx=p=>S.levels.indexOf(p.lv),gap=l=>{const v=l.map(i=>idx(P(i)));return Math.max(...v)-Math.min(...v)};
 const together=(m,a,b)=>[m.a,m.b].some(s=>s.includes(a)&&s.includes(b)),against=(m,a,b)=>m.a.includes(a)&&m.b.includes(b)||m.a.includes(b)&&m.b.includes(a);
 const live=()=>S.pairs.filter(p=>!P(p.a).off&&!P(p.b).off);
 const missed=ms=>live().filter(p=>p.k!=="duo"&&gap([p.a,p.b])<=1&&!ms.some(m=>(p.k==="mate"?together:against)(m,p.a,p.b))).length;
-function schedule(hold){if(busy)return;const a=active();if(a.length<4||a.every(short)){$("err").textContent=a.length<4?"Cần ít nhất 4 người để xếp trận đôi.":"Chưa có nhóm 4 người nào trong 2 trình liền kề.";tabTo("p");return}
+function schedule(hold){if(busy)return;const a=active();if(a.length<4||a.every(short)){$("err").textContent=a.length<4?"Cần ít nhất 4 người để xếp trận đôi.":"Chưa có nhóm 4 người nào hợp trình và giới tính.";tabTo("p");return}
  $("err").textContent="";busy=true;sel=null;draw();const t0=Date.now();
  setTimeout(()=>{try{const c=nowAt(),stay=(r,i)=>r.some(m=>m.done)||i===c&&(hold===true||S.rounds.flat().some(m=>m.done)),kept=S.rounds.filter(stay).map(r=>r.filter(m=>m.done||ids(m).every(i=>!P(i).off))).filter(r=>r.length),pt={},op={},played={};
   const fixed=S.rounds.filter((r,i)=>!stay(r,i)).flat().filter(m=>m.pin&&ids(m).every(i=>!P(i).off)),count=m=>ids(m).forEach(i=>played[i]=(played[i]||0)+1);fixed.forEach(count);
   for(const m of kept.flat()){count(m);for(const [x,y] of [m.a,m.b])pt[key(x,y)]=(pt[key(x,y)]||0)+1;for(const x of m.a)for(const y of m.b)op[key(x,y)]=(op[key(x,y)]||0)+1}
   const k=t=>live().filter(p=>p.k===t).map(p=>[p.a,p.b]);let best=null;
-  for(let j=0;j<4&&(!j||best.miss&&Date.now()-t0<2500);j++){const r=planMatches({players:a.map(p=>({id:p.id,lv:idx(p),need:S.per-(played[p.id]||0)})),levels:S.levels.length,courts:S.courts,partner:pt,opp:op,fixed,duos:k("duo"),mates:k("mate"),foes:k("foe")}),miss=r.rem.reduce((t,x)=>t+Math.max(0,x),0)*10+missed([...kept.flat(),...r.rounds.flat()]);if(!best||miss<best.miss||miss===best.miss&&r.rounds.length<best.r.rounds.length)best={r,miss}}
+  for(let j=0;j<4&&(!j||best.miss&&Date.now()-t0<2500);j++){const r=planMatches({players:a.map(p=>({id:p.id,lv:idx(p),need:S.per-(played[p.id]||0),f:p.g==="f"})),levels:S.levels.length,courts:S.courts,partner:pt,opp:op,fixed,mixed:S.mixed,duos:k("duo"),mates:k("mate"),foes:k("foe")}),miss=r.rem.reduce((t,x)=>t+Math.max(0,x),0)*10+missed([...kept.flat(),...r.rounds.flat()]);if(!best||miss<best.miss||miss===best.miss&&r.rounds.length<best.r.rounds.length)best={r,miss}}
   setTimeout(()=>{busy=false;deal=true;change(()=>{S.rounds=[...kept,...best.r.rounds];S.sig=sig()},"Đã xếp xong lịch");tabTo("s");document.querySelector("main").scrollIntoView()},Math.max(0,700-(Date.now()-t0)))}catch(e){busy=false;draw();$("err").textContent="Không xếp được lịch. Kiểm tra lại danh sách rồi thử lần nữa.";console.error(e)}},60)}
 
 /* đổi trình giữa buổi: trận đã xong và lượt đang đánh giữ nguyên, chỉ xếp lại các lượt sau */
@@ -402,7 +415,8 @@ $("pairs").onclick=e=>{const i=e.target.dataset.p;if(i)change(()=>S.pairs.splice
 
 /* xếp tay */
 const at=(m,k)=>k<2?m.a[k]:m.b[k-2],set=(m,k,v)=>k<2?m.a[k]=v:m.b[k-2]=v;
-const talk=m=>{const w=[];if(gap(ids(m))>1)w.push(`Trận này lệch ${gap(ids(m))} trình`);for(const p of live())if(p.k==="duo"){const h=ids(m);if((h.includes(p.a)||h.includes(p.b))&&!together(m,p.a,p.b))w.push(`${P(p.a).name} và ${P(p.b).name} không cùng đội`)}return w.join(". ")};
+const sex=m=>{const f=t=>t.filter(i=>P(i).g==="f").length,n=["nam nam","nam nữ","nữ nữ"],a=f(m.a),b=f(m.b);return a===b?"":n[Math.max(a,b)]+" gặp "+n[Math.min(a,b)]};
+const talk=m=>{const w=[];if(sex(m)&&!(S.mixed&&sex(m)==="nam nữ gặp nam nam"))w.push("Trận này là "+sex(m));if(gap(ids(m))>1)w.push(`Trận này lệch ${gap(ids(m))} trình`);for(const p of live())if(p.k==="duo"){const h=ids(m);if((h.includes(p.a)||h.includes(p.b))&&!together(m,p.a,p.b))w.push(`${P(p.a).name} và ${P(p.b).name} không cùng đội`)}return w.join(". ")};
 function swap(to){const R=JSON.parse(JSON.stringify(S.rounds)),m=R[sel.r][sel.m],p=at(m,sel.k);let q,n,k2;
  if(to.id)q=to.id;else{n=R[to.r][to.m];q=at(n,to.k)}
  if(p===q){sel=null;return draw()}
@@ -432,7 +446,7 @@ $("rounds").onclick=e=>{if(VIEW)return;const b=e.target.closest("[data-m]"),pin=
  else if(pin){const [r,m]=pin.dataset.pin.split("-"),x=S.rounds[r][m];change(()=>x.pin=!x.pin);toast(x.pin?"Đã ghim, xếp lại vẫn giữ trận này":"Đã bỏ ghim")}
  else if(pl){const [r,m,k]=pl.dataset.s.split("-").map(Number);if(sel)swap({r,m,k});else{sel={r,m,k};draw();document.querySelector(`[data-s="${pl.dataset.s}"]`)?.focus({preventScroll:true})}}
  else if(rs){const [r,id]=rs.dataset.rest.split(":");if(!sel)toast("Chạm một người trong trận trước, rồi chạm người nghỉ để thay");else if(+r!==sel.r)toast(`Chọn người đang nghỉ ở lượt ${sel.r+1}`);else swap({r:+r,id})}
- else if(e.target.id==="demo")change(()=>S.players="Nam TBY+,Hà Y,Tuấn TBY,Linh Y+,Phúc TBY-,Trang Y+,Khoa TBY,Vy Y,Long TBY+,Mai TBY-,Đức TBY,Ngân Y+,Sơn TBY-,Hùng TBY,Thảo Y,Quân TBY+".split(",").map(s=>mk(...s.split(" "))),"Đã thêm 16 người mẫu")};
+ else if(e.target.id==="demo")change(()=>S.players="Nam TBY+,Hà Y f,Tuấn TBY,Linh Y+ f,Phúc Y,Trang TBY- f,Khoa TBY,Vy Y f,Long TBY+,Mai TBY- f,Đức TBY,Ngân Y+ f,Sơn Y+,Hùng TBY-,Bảo TBY,Quân TBY+".split(",").map(s=>{const [n,l,g]=s.split(" ");return mk(n,l,g||"m")}),"Đã thêm 16 người mẫu")};
 $("who").onchange=e=>{who=e.target.value;draw()};
 $("new").onclick=()=>{if(dirty)return toast("Đợi lưu xong rồi mở buổi mới");$("dlg").returnValue="";$("dlg").showModal()};
 $("dlg").onclose=()=>{const v=$("dlg").returnValue;if(!v)return;who="";change(()=>{row={id:uuid(),ver:0};S.rounds=[];S.sig="";if(v==="all"){S.players=[];S.pairs=[]}else S.players=S.players.map(({off,...p})=>p)},"Đã mở buổi mới");tabTo("p")};
@@ -445,7 +459,7 @@ function draw(){const act=active(),all=S.rounds.flat(),tot={},dn={};
  for(const m of all)for(const i of ids(m)){tot[i]=(tot[i]||0)+1;if(m.done)dn[i]=(dn[i]||0)+1}
  const stale=all.length&&S.sig!==sig(),any=all.some(m=>m.done);
  $("cnt").textContent=`${act.length} người chơi`;$("tp").textContent=`Người chơi (${act.length})`;
- const hue=l=>Math.round((510-S.levels.indexOf(l)/Math.max(1,S.levels.length-1)*200)%360);$("load").hidden=!busy;
+ const hue=l=>Math.round((510-S.levels.indexOf(l)/Math.max(1,S.levels.length-1)*200)%360);$("load").hidden=!busy;$("mixed").checked=S.mixed;const nog=S.players.filter(p=>!p.g).length;$("nog").hidden=!nog;$("nog").firstElementChild.textContent=`${nog} người chưa có giới tính, máy đang tính là nam. Chạm nút "Chọn" bên dưới để đặt là nữ.`;
  const opt=(v)=>S.levels.map(l=>`<option${l===v?" selected":""}>${esc(l)}</option>`).join("");
  const cur=$("lv").value||lastLv;$("lv").innerHTML=opt(S.levels.includes(cur)?cur:S.levels[0]);
  for(const i of ["courts","per","mins"])$(i).value=S[i];
@@ -453,7 +467,7 @@ function draw(){const act=active(),all=S.rounds.flat(),tot={},dn={};
  const g=busy?"Đang xếp…":!all.length?"Xếp sân":any?"Xếp lại phần chưa đánh":"Xếp lại";
  for(const b of [$("go"),$("re"),$("bal")]){b.textContent=g;b.disabled=busy}
  const ord=[...S.players].sort((a,b)=>!!a.off-!!b.off||S.levels.indexOf(a.lv)-S.levels.indexOf(b.lv));
- $("list").innerHTML=ord.map(p=>{const w=!p.off&&short(p);return`<li data-id="${p.id}" class="${p.off?"off":""}${fresh.has(p.id)?" in":""}" style="--h:${hue(p.lv)}"><input class="nm" aria-label="Tên" maxlength="40" value="${esc(p.name)}"><select aria-label="Trình độ của ${esc(p.name)}">${opt(p.lv)}</select><span class="ct" title="Đã đánh / tổng số trận">${all.length?`${dn[p.id]||0}/${tot[p.id]||0}`:""}</span><button type="button" class="x">${p.off?"Vào lại":tot[p.id]?"Về sớm":"Xoá"}</button>${w?`<small>${esc(w)}</small>`:""}</li>`}).join("");
+ $("list").innerHTML=ord.map(p=>{const w=!p.off&&short(p);return`<li data-id="${p.id}" class="${p.off?"off":""}${fresh.has(p.id)?" in":""}" style="--h:${hue(p.lv)}"><div><input class="nm" aria-label="Tên" maxlength="40" value="${esc(p.name)}">${all.length?`<span class="ct">Đã đánh ${dn[p.id]||0}/${tot[p.id]||0}</span>`:""}</div><button type="button" class="g" data-g="${p.g==="f"?"f":p.g?"m":""}" aria-label="Giới tính của ${esc(p.name)}">${p.g==="f"?"Nữ":p.g?"Nam":"Chọn"}</button><select aria-label="Trình độ của ${esc(p.name)}">${opt(p.lv)}</select><button type="button" class="x">${p.off?"Vào lại":tot[p.id]?"Về sớm":"Xoá"}</button>${w?`<small>${esc(w)}</small>`:""}</li>`}).join("");
  $("stale").hidden=!stale||!!VIEW;$("tools").hidden=!act.length||!!VIEW&&!all.length;for(const i of ["who","copy","bal","link"])(i==="who"?$(i).parentElement:$(i)).hidden=!all.length;
  if(!all.some(m=>ids(m).includes(who)))who="";
  $("who").innerHTML=`<option value="">Tất cả mọi người</option>`+S.players.filter(p=>tot[p.id]).map(p=>`<option value="${p.id}"${p.id===who?" selected":""}>${esc(p.name)} (${esc(p.lv)})</option>`).join("");
@@ -461,7 +475,7 @@ function draw(){const act=active(),all=S.rounds.flat(),tot={},dn={};
  const nd=all.filter(m=>m.done).length;if(!$("sum").firstChild!==!all.length||!all.length)$("sum").innerHTML=all.length?`<div class="score"><span class="big"></span><p></p></div><div class="track"><i style="width:0"></i></div>`:"";
  if(all.length){$("sum").querySelector(".big").textContent=`${nd}/${all.length} trận`;$("sum").querySelector("p").textContent=now<0?"Đã đánh xong tất cả.":`${S.rounds.length} lượt, còn khoảng ${hm}`;const t=$("sum").querySelector(".track i");requestAnimationFrame(()=>t.style.width=nd/all.length*100+"%")}
  const f=q=>act.filter(q).map(p=>`${esc(p.name)} (${tot[p.id]||0})`).join(", "),more=f(p=>(tot[p.id]||0)>S.per),less=f(p=>(tot[p.id]||0)<S.per);
- $("warn").innerHTML=all.length&&!stale?(more?`<p><b>Đánh hơn ${S.per} trận:</b> ${more}. Do số người lẻ hoặc có trận bạn tự xếp.</p>`:"")+(less?`<p><b>Chưa đủ ${S.per} trận:</b> ${less}. Nếu bạn vừa đổi người, bấm Xếp lại để máy bù trận. Nếu vẫn thiếu thì cần thêm người trình gần họ.</p>`:""):"";
+ $("warn").innerHTML=all.length&&!stale?(more?`<p><b>Đánh hơn ${S.per} trận:</b> ${more}. Do số người lẻ hoặc có trận bạn tự xếp.</p>`:"")+(less?`<p><b>Chưa đủ ${S.per} trận:</b> ${less}. Nếu bạn vừa đổi người, bấm Xếp lại để máy bù trận. Nếu vẫn thiếu thì cần thêm người cùng giới tính và trình gần họ${!S.mixed&&act.some(p=>p.g==="f")?`, hoặc bật "Cho phép nam nữ gặp nam nam" ở mục Người chơi`:""}.</p>`:""):"";
  $("how").hidden=!all.length;
  /* yêu cầu ghép */
  for(const [i,v] of [["pa",$("pa").value],["pb",$("pb").value]])$(i).innerHTML='<option value="">Chọn</option>'+act.map(p=>`<option value="${esc(p.id)}"${p.id===v?" selected":""}>${esc(p.name)} (${esc(p.lv)})</option>`).join("");
@@ -477,8 +491,8 @@ function draw(){const act=active(),all=S.rounds.flat(),tot={},dn={};
  $("pick").hidden=!sel;$("rounds").classList.toggle("picking",!!sel);if(sel){$("toast").hidden=true;const sp=P(at(S.rounds[sel.r][sel.m],sel.k));$("plv").innerHTML=opt(sp.lv);$("pick").firstElementChild.textContent=`Đổi ${P(at(S.rounds[sel.r][sel.m],sel.k)).name} với ai?`}
  $("rounds").innerHTML=!all.length?`<div class="empty"><div><svg viewBox="0 0 40 48" aria-hidden="true"><use href="#cau"/></svg><h2>${VIEW?"Host chưa xếp lịch":act.length?"Thêm đủ người rồi bấm Xếp sân":"Chưa có người chơi nào"}</h2>${act.length||VIEW?"":`<button type="button" id="demo">Thử với 16 người mẫu</button>`}</div></div>`:
  S.rounds.map((r,i)=>{if(who&&!r.some(m=>ids(m).includes(who)))return"";const on=new Set(r.flatMap(ids)),rest=act.filter(p=>!on.has(p.id)),fin=r.every(m=>m.done);
-  const pl=(m,j,k)=>{const x=at(m,k),p=P(x),l=m.done&&m.lv?.[x]||p.lv,c=`${i}-${j}-${k}`;return`<button type="button" class="pl${x===who?" me":""}${p.off?" gone":""}${sel&&c===`${sel.r}-${sel.m}-${sel.k}`?" sel":""}${hits.includes(c)?" hit":""}" data-s="${c}"${m.done||VIEW?" disabled":""}><b>${esc(p.name)}</b><span class="lv" style="--h:${hue(l)}">${esc(l)}</span></button>`};
-  return`<div class="rd${i===now?" now":""}${deal?" deal":""}"><h2>Lượt ${i+1} ${i===now?"<span>Đang đánh</span>":fin?"<span>Đã xong</span>":""}</h2><div class="cts">${r.map((m,j)=>who&&!ids(m).includes(who)?"":`<div class="ct0${m.done?" done":""}${pop===`${i}-${j}`?" pop":""}" style="--i:${Math.min(12,i*2+j)}"><div class="top">Sân ${j+1}<div class="lane" aria-hidden="true"><div><svg viewBox="0 0 40 48"><use href="#cau"/></svg></div></div>${m.done?"":`<button type="button" data-pin="${i}-${j}" aria-pressed="${!!m.pin}">${m.pin?"Đã ghim":"Ghim"}</button>`}<button type="button" class="fin" data-m="${i}-${j}">${m.done?"Đã xong":"Đánh xong"}</button></div><div class="court"><div class="side">${pl(m,j,0)}${pl(m,j,1)}</div><div class="side">${pl(m,j,2)}${pl(m,j,3)}</div></div>${!m.done&&gap(ids(m))>1&&!VIEW?`<p class="tip">Lệch ${gap(ids(m))} trình</p>`:""}</div>`).join("")}</div>${!who&&rest.length&&!fin?`<div class="rest">Nghỉ: ${rest.map(p=>VIEW?esc(p.name):`<button type="button" data-rest="${i}:${esc(p.id)}">${esc(p.name)}</button>`).join(VIEW?", ":"")}</div>`:""}</div>`}).join("");
+  const pl=(m,j,k)=>{const x=at(m,k),p=P(x),l=m.done&&m.lv?.[x]||p.lv,c=`${i}-${j}-${k}`;return`<button type="button" class="pl${x===who?" me":""}${p.off?" gone":""}${sel&&c===`${sel.r}-${sel.m}-${sel.k}`?" sel":""}${hits.includes(c)?" hit":""}" data-s="${c}"${m.done||VIEW?" disabled":""}><b>${esc(p.name)}${p.g==="f"?"<small>Nữ</small>":""}</b><span class="lv" style="--h:${hue(l)}">${esc(l)}</span></button>`};
+  return`<div class="rd${i===now?" now":""}${deal?" deal":""}"><h2>Lượt ${i+1} ${i===now?"<span>Đang đánh</span>":fin?"<span>Đã xong</span>":""}</h2><div class="cts">${r.map((m,j)=>who&&!ids(m).includes(who)?"":`<div class="ct0${m.done?" done":""}${pop===`${i}-${j}`?" pop":""}" style="--i:${Math.min(12,i*2+j)}"><div class="top">Sân ${j+1}<div class="lane" aria-hidden="true"><div><svg viewBox="0 0 40 48"><use href="#cau"/></svg></div></div>${m.done?"":`<button type="button" data-pin="${i}-${j}" aria-pressed="${!!m.pin}">${m.pin?"Đã ghim":"Ghim"}</button>`}<button type="button" class="fin" data-m="${i}-${j}">${m.done?"Đã xong":"Đánh xong"}</button></div><div class="court"><div class="side">${pl(m,j,0)}${pl(m,j,1)}</div><div class="side">${pl(m,j,2)}${pl(m,j,3)}</div></div>${!m.done&&!VIEW&&(gap(ids(m))>1||sex(m))?`<p class="tip">${[gap(ids(m))>1?`Lệch ${gap(ids(m))} trình`:"",sex(m)?sex(m)[0].toUpperCase()+sex(m).slice(1):""].filter(Boolean).join(". ")}</p>`:""}</div>`).join("")}</div>${!who&&rest.length&&!fin?`<div class="rest">Nghỉ: ${rest.map(p=>VIEW?esc(p.name):`<button type="button" data-rest="${i}:${esc(p.id)}">${esc(p.name)}</button>`).join(VIEW?", ":"")}</div>`:""}</div>`}).join("");
  deal=false;hits=[];pop="";fresh.clear();
 }
 tabTo("p");boot();
