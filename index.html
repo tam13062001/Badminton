@@ -114,8 +114,9 @@ dialog::backdrop{background:#060a1ecc}dialog form{display:grid;gap:12px}
 #load svg{width:90px;animation:hop .38s cubic-bezier(.3,0,.5,1) infinite alternate}
 #toast,#pick{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:5;min-height:56px;font-size:15px}
 #pick{background:var(--ac);color:var(--on);z-index:4}
+#pick{flex-wrap:wrap}#pick label{display:flex;align-items:center;gap:6px;color:inherit}#pick select{width:auto;margin:0;background:#fff;color:var(--on);border-color:var(--on)}
 #toast button,#pick button{background:none;border-color:currentColor;flex:none;padding:6px 12px}
-#pick:not([hidden])~#toast{bottom:90px}
+#pick:not([hidden])~#toast{bottom:150px}
 .f{position:fixed;z-index:8;width:12px;height:22px;border-radius:60% 60% 20% 20%;pointer-events:none}
 .locked main,.locked nav,.locked header .bar,body:not(.locked) #login{display:none}
 #login{max-width:420px;margin:48px auto;padding:0 16px;display:grid;gap:14px}
@@ -149,13 +150,14 @@ dialog::backdrop{background:#060a1ecc}dialog form{display:grid;gap:12px}
  <div class="msg host" id="stale" hidden><p>Danh sách hoặc cài đặt đã đổi, lịch bên dưới chưa cập nhật.</p><button class="go" id="re" type="button">Xếp lại</button></div>
  <div id="sum"></div><div class="msg host" id="warn"></div>
  <div class="bar" id="tools"><label>Xem lịch của<select id="who"></select></label><button id="copy" type="button">Chép lịch gửi nhóm</button><button class="host" id="man" type="button">Tự tạo trận</button><button class="host" id="bal" type="button">Xếp lại phần chưa đánh</button><button class="host" id="link" type="button">Chép link cho người chơi</button></div>
- <p class="host" id="how">Muốn đổi người: chạm một tên, rồi chạm người muốn thay. Trận bạn sửa sẽ được ghim, máy xếp lại vẫn giữ đủ 4 người đó.</p>
+ <p class="host" id="how">Muốn đổi người hoặc đổi trình: chạm một tên, rồi chạm người muốn thay hoặc chọn trình mới. Trận bạn sửa sẽ được ghim, máy xếp lại vẫn giữ đủ 4 người đó.</p>
  <div id="rounds"></div>
 </section>
 </main>
 <dialog id="dlg"><form method="dialog"><h2>Mở buổi mới?</h2><p>Buổi hiện tại được cất vào mục Các buổi trước.</p><button value="keep" class="go">Giữ danh sách người chơi</button><button value="all">Xoá cả người chơi</button><button value="">Huỷ</button></form></dialog>
 <dialog id="mdlg"><form method="dialog" id="mf"><h2>Tự tạo trận</h2><div class="teams"><div><b>Đội 1</b><select id="m0" aria-label="Đội 1, người 1"></select><select id="m1" aria-label="Đội 1, người 2"></select></div><div><b>Đội 2</b><select id="m2" aria-label="Đội 2, người 1"></select><select id="m3" aria-label="Đội 2, người 2"></select></div></div><p class="msg" id="mw"></p><p class="err" id="me" role="alert"></p><button class="go" value="ok">Thêm trận</button><button value="" formnovalidate>Huỷ</button></form></dialog>
-<div id="pick" role="status" hidden><span></span><button type="button" id="pdel">Xoá trận này</button><button type="button" id="pcan">Huỷ</button></div>
+<dialog id="ldlg"><form method="dialog"><h2 id="lh"></h2><p id="lp"></p><p class="msg" id="lw"></p><button class="go" id="lk" value="keep"></button><button id="la" value="all">Chưa đánh trận nào, xếp lại tất cả</button><button value="">Để sau</button></form></dialog>
+<div id="pick" role="status" hidden><span></span><label>Đổi trình<select id="plv"></select></label><button type="button" id="pdel">Xoá trận này</button><button type="button" id="pcan">Huỷ</button></div>
 <div id="load" role="status" hidden><svg viewBox="0 0 40 48" aria-hidden="true"><use href="#cau"/></svg>Đang xếp sân…</div>
 <div id="toast" role="status" hidden></div>
 <script src="config.js"></script>
@@ -347,7 +349,7 @@ $("bulkGo").onclick=()=>{const bad=[],ok=[],ls=[...S.levels].sort((a,b)=>b.lengt
  ok.forEach(p=>fresh.add(p.id));if(ok.length)change(()=>S.players.push(...ok),`Đã thêm ${ok.length} người`);
  $("bulk").value=bad.join("\n");$("err").textContent=bad.length?`${bad.length} dòng chưa thêm được vì thiếu trình độ hoặc trùng tên. Sửa trong ô rồi thêm lại.`:"";if(!bad.length&&ok.length)$("bulkBox").open=false};
 $("list").onchange=e=>{const id=e.target.closest("li")?.dataset.id,p=S.players.find(p=>p.id===id);if(!p)return;
- if(e.target.matches("select"))change(()=>p.lv=e.target.value);
+ if(e.target.matches("select"))relevel(p,e.target.value);
  else{const n=e.target.value.trim();if(!n||(n.toLowerCase()!==p.name.toLowerCase()&&has(n))){e.target.value=p.name;toast(n?`Đã có ${n} trong danh sách`:"Tên không được để trống")}else change(()=>p.name=n)}};
 $("list").onclick=e=>{const b=e.target.closest(".x");if(!b)return;const p=P(b.closest("li").dataset.id),used=S.rounds.some(r=>r.some(m=>ids(m).includes(p.id)));
  if(used)change(()=>p.off=!p.off,p.off?`${p.name} vào lại`:`${p.name} về sớm`);else change(()=>{S.players=S.players.filter(q=>q!==p);S.pairs=S.pairs.filter(q=>q.a!==p.id&&q.b!==p.id)},`Đã xoá ${p.name}`)};
@@ -367,14 +369,27 @@ const idx=p=>S.levels.indexOf(p.lv),gap=l=>{const v=l.map(i=>idx(P(i)));return M
 const together=(m,a,b)=>[m.a,m.b].some(s=>s.includes(a)&&s.includes(b)),against=(m,a,b)=>m.a.includes(a)&&m.b.includes(b)||m.a.includes(b)&&m.b.includes(a);
 const live=()=>S.pairs.filter(p=>!P(p.a).off&&!P(p.b).off);
 const missed=ms=>live().filter(p=>p.k!=="duo"&&gap([p.a,p.b])<=1&&!ms.some(m=>(p.k==="mate"?together:against)(m,p.a,p.b))).length;
-function schedule(){if(busy)return;const a=active();if(a.length<4||a.every(short)){$("err").textContent=a.length<4?"Cần ít nhất 4 người để xếp trận đôi.":"Chưa có nhóm 4 người nào trong 2 trình liền kề.";tabTo("p");return}
+function schedule(hold){if(busy)return;const a=active();if(a.length<4||a.every(short)){$("err").textContent=a.length<4?"Cần ít nhất 4 người để xếp trận đôi.":"Chưa có nhóm 4 người nào trong 2 trình liền kề.";tabTo("p");return}
  $("err").textContent="";busy=true;sel=null;draw();const t0=Date.now();
- setTimeout(()=>{try{const kept=S.rounds.filter(r=>r.some(m=>m.done)).map(r=>r.filter(m=>m.done||ids(m).every(i=>!P(i).off))),pt={},op={},played={};
-  const fixed=S.rounds.filter(r=>!r.some(m=>m.done)).flat().filter(m=>m.pin&&ids(m).every(i=>!P(i).off)),count=m=>ids(m).forEach(i=>played[i]=(played[i]||0)+1);fixed.forEach(count);
+ setTimeout(()=>{try{const c=nowAt(),stay=(r,i)=>r.some(m=>m.done)||i===c&&(hold===true||S.rounds.flat().some(m=>m.done)),kept=S.rounds.filter(stay).map(r=>r.filter(m=>m.done||ids(m).every(i=>!P(i).off))).filter(r=>r.length),pt={},op={},played={};
+  const fixed=S.rounds.filter((r,i)=>!stay(r,i)).flat().filter(m=>m.pin&&ids(m).every(i=>!P(i).off)),count=m=>ids(m).forEach(i=>played[i]=(played[i]||0)+1);fixed.forEach(count);
   for(const m of kept.flat()){count(m);for(const [x,y] of [m.a,m.b])pt[key(x,y)]=(pt[key(x,y)]||0)+1;for(const x of m.a)for(const y of m.b)op[key(x,y)]=(op[key(x,y)]||0)+1}
   const k=t=>live().filter(p=>p.k===t).map(p=>[p.a,p.b]);let best=null;
   for(let j=0;j<4&&(!j||best.miss&&Date.now()-t0<2500);j++){const r=planMatches({players:a.map(p=>({id:p.id,lv:idx(p),need:S.per-(played[p.id]||0)})),levels:S.levels.length,courts:S.courts,partner:pt,opp:op,fixed,duos:k("duo"),mates:k("mate"),foes:k("foe")}),miss=r.rem.reduce((t,x)=>t+Math.max(0,x),0)*10+missed([...kept.flat(),...r.rounds.flat()]);if(!best||miss<best.miss||miss===best.miss&&r.rounds.length<best.r.rounds.length)best={r,miss}}
   setTimeout(()=>{busy=false;deal=true;change(()=>{S.rounds=[...kept,...best.r.rounds];S.sig=sig()},"Đã xếp xong lịch");tabTo("s");document.querySelector("main").scrollIntoView()},Math.max(0,700-(Date.now()-t0)))}catch(e){busy=false;draw();$("err").textContent="Không xếp được lịch. Kiểm tra lại danh sách rồi thử lần nữa.";console.error(e)}},60)}
+
+/* đổi trình giữa buổi: trận đã xong và lượt đang đánh giữ nguyên, chỉ xếp lại các lượt sau */
+const nowAt=()=>S.rounds.findIndex(r=>r.some(m=>!m.done));
+function relevel(p,v){const old=p.lv;if(v===old)return;sel=null;const c=nowAt(),left=c>=0&&S.rounds.slice(c).some(r=>r.some(m=>!m.done&&ids(m).includes(p.id)));
+ change(()=>p.lv=v,`${p.name}: ${old} thành ${v}`);if(p.off||!left)return;
+ const any=S.rounds.flat().some(m=>m.done),n=S.rounds.flat().filter(m=>m.done&&ids(m).includes(p.id)).length,t=S.rounds.flat().filter(m=>ids(m).includes(p.id)).length;
+ const pin=S.rounds.flat().filter(m=>!m.done&&m.pin&&ids(m).includes(p.id)&&gap(ids(m))>1).length,d=live().find(q=>q.k==="duo"&&(q.a===p.id||q.b===p.id)&&gap([q.a,q.b])>1);
+ $("lh").textContent=`${p.name}: ${old} thành ${v}`;
+ $("lp").textContent=`Đã đánh ${n} trận, vẫn được tính. Các trận còn lại sẽ xếp theo trình mới, tổng vẫn nhắm ${S.per} trận.`;
+ $("lw").textContent=[pin?`${pin} trận ghim của ${p.name} giờ lệch quá 1 trình. Máy giữ nguyên, bạn xem lại nhé.`:"",d?`${P(d.a).name} và ${P(d.b).name} giờ lệch quá 1 trình nên máy không ghép đi chung được nữa.`:""].filter(Boolean).join(" ");
+ $("lk").textContent=`Giữ lượt ${c+1}, xếp lại từ lượt ${c+2}`;$("la").hidden=any;$("ldlg").returnValue="";$("ldlg").showModal()}
+$("ldlg").onclose=()=>{const v=$("ldlg").returnValue;if(v)schedule(v==="keep")};
+$("plv").onchange=e=>{const p=P(at(S.rounds[sel.r][sel.m],sel.k));relevel(p,e.target.value)};
 
 /* ghép theo ý muốn */
 $("pf").onsubmit=e=>{e.preventDefault();const a=$("pa").value,b=$("pb").value,k=$("pk").value,er=t=>$("pe").textContent=t;
@@ -411,7 +426,7 @@ function burst(x,y,n){if(calm())return;const c=["#d4ff3a","#ff4f2e","#ffffff","#
  e.animate([{transform:"translate(0,0) scale(.4)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-90}px) rotate(${Math.random()*500}deg)`,opacity:1,offset:.45,easing:"ease-in"},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d+260}px) rotate(${Math.random()*1100}deg)`,opacity:0}],{duration:1100+Math.random()*700,easing:"cubic-bezier(.1,.8,.4,1)"}).onfinish=()=>e.remove()}}
 $("go").onclick=$("re").onclick=$("bal").onclick=schedule;
 $("rounds").onclick=e=>{if(VIEW)return;const b=e.target.closest("[data-m]"),pin=e.target.closest("[data-pin]"),pl=e.target.closest("[data-s]"),rs=e.target.closest("[data-rest]");
- if(b){const [r,m]=b.dataset.m.split("-"),x=S.rounds[r][m],q=b.getBoundingClientRect();sel=null;pop=b.dataset.m;change(()=>x.done=!x.done);
+ if(b){const [r,m]=b.dataset.m.split("-"),x=S.rounds[r][m],q=b.getBoundingClientRect();sel=null;pop=b.dataset.m;change(()=>{x.done=!x.done;if(x.done)x.lv=Object.fromEntries(ids(x).map(i=>[i,P(i).lv]));else delete x.lv});
   if(x.done){const all=S.rounds.flat().every(m=>m.done);burst(all?innerWidth/2:q.x+q.width/2,all?innerHeight/2:q.y,all?120:S.rounds[r].every(m=>m.done)?36:14);if(all)toast("Đã đánh xong cả buổi!")}
   document.querySelector(`[data-m="${b.dataset.m}"]`)?.focus({preventScroll:true})}
  else if(pin){const [r,m]=pin.dataset.pin.split("-"),x=S.rounds[r][m];change(()=>x.pin=!x.pin);toast(x.pin?"Đã ghim, xếp lại vẫn giữ trận này":"Đã bỏ ghim")}
@@ -459,11 +474,11 @@ function draw(){const act=active(),all=S.rounds.flat(),tot={},dn={};
   else st="Sẽ áp dụng khi xếp sân";
   return`<li><span><b>${esc(a.name)}</b> ${t} <b>${esc(b.name)}</b><small class="${no?"no":""}">${esc(st)}</small></span><button type="button" data-p="${i}">Xoá</button></li>`}).join("");
  /* thanh chọn người */
- $("pick").hidden=!sel;$("rounds").classList.toggle("picking",!!sel);if(sel){$("toast").hidden=true;$("pick").firstElementChild.textContent=`Đổi ${P(at(S.rounds[sel.r][sel.m],sel.k)).name} với ai?`}
+ $("pick").hidden=!sel;$("rounds").classList.toggle("picking",!!sel);if(sel){$("toast").hidden=true;const sp=P(at(S.rounds[sel.r][sel.m],sel.k));$("plv").innerHTML=opt(sp.lv);$("pick").firstElementChild.textContent=`Đổi ${P(at(S.rounds[sel.r][sel.m],sel.k)).name} với ai?`}
  $("rounds").innerHTML=!all.length?`<div class="empty"><div><svg viewBox="0 0 40 48" aria-hidden="true"><use href="#cau"/></svg><h2>${VIEW?"Host chưa xếp lịch":act.length?"Thêm đủ người rồi bấm Xếp sân":"Chưa có người chơi nào"}</h2>${act.length||VIEW?"":`<button type="button" id="demo">Thử với 16 người mẫu</button>`}</div></div>`:
  S.rounds.map((r,i)=>{if(who&&!r.some(m=>ids(m).includes(who)))return"";const on=new Set(r.flatMap(ids)),rest=act.filter(p=>!on.has(p.id)),fin=r.every(m=>m.done);
-  const pl=(m,j,k)=>{const x=at(m,k),p=P(x),c=`${i}-${j}-${k}`;return`<button type="button" class="pl${x===who?" me":""}${p.off?" gone":""}${sel&&c===`${sel.r}-${sel.m}-${sel.k}`?" sel":""}${hits.includes(c)?" hit":""}" data-s="${c}"${m.done||VIEW?" disabled":""}><b>${esc(p.name)}</b><span class="lv" style="--h:${hue(p.lv)}">${esc(p.lv)}</span></button>`};
-  return`<div class="rd${i===now?" now":""}${deal?" deal":""}"><h2>Lượt ${i+1} ${i===now?"<span>Đang đánh</span>":fin?"<span>Đã xong</span>":""}</h2><div class="cts">${r.map((m,j)=>who&&!ids(m).includes(who)?"":`<div class="ct0${m.done?" done":""}${pop===`${i}-${j}`?" pop":""}" style="--i:${Math.min(12,i*2+j)}"><div class="top">Sân ${j+1}<div class="lane" aria-hidden="true"><div><svg viewBox="0 0 40 48"><use href="#cau"/></svg></div></div>${m.done?"":`<button type="button" data-pin="${i}-${j}" aria-pressed="${!!m.pin}">${m.pin?"Đã ghim":"Ghim"}</button>`}<button type="button" class="fin" data-m="${i}-${j}">${m.done?"Đã xong":"Đánh xong"}</button></div><div class="court"><div class="side">${pl(m,j,0)}${pl(m,j,1)}</div><div class="side">${pl(m,j,2)}${pl(m,j,3)}</div></div>${gap(ids(m))>1&&!VIEW?`<p class="tip">Lệch ${gap(ids(m))} trình</p>`:""}</div>`).join("")}</div>${!who&&rest.length&&!fin?`<div class="rest">Nghỉ: ${rest.map(p=>VIEW?esc(p.name):`<button type="button" data-rest="${i}:${esc(p.id)}">${esc(p.name)}</button>`).join(VIEW?", ":"")}</div>`:""}</div>`}).join("");
+  const pl=(m,j,k)=>{const x=at(m,k),p=P(x),l=m.done&&m.lv?.[x]||p.lv,c=`${i}-${j}-${k}`;return`<button type="button" class="pl${x===who?" me":""}${p.off?" gone":""}${sel&&c===`${sel.r}-${sel.m}-${sel.k}`?" sel":""}${hits.includes(c)?" hit":""}" data-s="${c}"${m.done||VIEW?" disabled":""}><b>${esc(p.name)}</b><span class="lv" style="--h:${hue(l)}">${esc(l)}</span></button>`};
+  return`<div class="rd${i===now?" now":""}${deal?" deal":""}"><h2>Lượt ${i+1} ${i===now?"<span>Đang đánh</span>":fin?"<span>Đã xong</span>":""}</h2><div class="cts">${r.map((m,j)=>who&&!ids(m).includes(who)?"":`<div class="ct0${m.done?" done":""}${pop===`${i}-${j}`?" pop":""}" style="--i:${Math.min(12,i*2+j)}"><div class="top">Sân ${j+1}<div class="lane" aria-hidden="true"><div><svg viewBox="0 0 40 48"><use href="#cau"/></svg></div></div>${m.done?"":`<button type="button" data-pin="${i}-${j}" aria-pressed="${!!m.pin}">${m.pin?"Đã ghim":"Ghim"}</button>`}<button type="button" class="fin" data-m="${i}-${j}">${m.done?"Đã xong":"Đánh xong"}</button></div><div class="court"><div class="side">${pl(m,j,0)}${pl(m,j,1)}</div><div class="side">${pl(m,j,2)}${pl(m,j,3)}</div></div>${!m.done&&gap(ids(m))>1&&!VIEW?`<p class="tip">Lệch ${gap(ids(m))} trình</p>`:""}</div>`).join("")}</div>${!who&&rest.length&&!fin?`<div class="rest">Nghỉ: ${rest.map(p=>VIEW?esc(p.name):`<button type="button" data-rest="${i}:${esc(p.id)}">${esc(p.name)}</button>`).join(VIEW?", ":"")}</div>`:""}</div>`}).join("");
  deal=false;hits=[];pop="";fresh.clear();
 }
 tabTo("p");boot();
